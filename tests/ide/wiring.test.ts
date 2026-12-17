@@ -12,7 +12,7 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSyn
 const sources = walk(root).filter((f) => f.endsWith('.ts'))
 
 /** A component built by another component, not by `mountIde`. */
-const NESTED: Record<string, string> = { FileTree: 'Workbench', TerminalSession: 'TerminalPanel' }
+const NESTED: Record<string, string> = { FileTree: 'Workbench', Palette: 'Workbench', TerminalSession: 'TerminalPanel' }
 
 const until = async (check: () => boolean, ms = 3000) => {
   const end = Date.now() + ms
@@ -30,7 +30,7 @@ describe('IDE-EDITOR-R009', () => {
     const classes = sources
       .filter((f) => !f.includes('/adapters/'))
       .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^export class (\w+)/gm)].map((m) => ({ name: m[1], file: relative(root, f) })))
-    expect(classes.map((c) => c.name).sort()).toEqual(['BufferStore', 'ConfirmBroker', 'ContextPublisher', 'FileTree', 'GrammarRegistry', 'IdeEmitter', 'TerminalPanel', 'TerminalSession', 'ViewerRegistry', 'Workbench'])
+    expect(classes.map((c) => c.name).sort()).toEqual(['BufferStore', 'CommandRegistry', 'ConfirmBroker', 'ContextPublisher', 'FileTree', 'GrammarRegistry', 'IdeEmitter', 'Palette', 'TerminalPanel', 'TerminalSession', 'ViewerRegistry', 'Workbench'])
     for (const { name, file } of classes) {
       const callers = sources.filter((f) => new RegExp(`new ${name}\\(`).test(readFileSync(f, 'utf8'))).map((f) => relative(root, f))
       if (NESTED[name]) {

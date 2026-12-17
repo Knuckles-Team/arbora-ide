@@ -6,6 +6,7 @@ import type { IdeAction } from './actions'
 import { BufferStore } from './buffer/buffer-store'
 import { ContextPublisher } from './context-publisher'
 import { IdeEmitter } from './events'
+import { CommandRegistry } from './commands/registry'
 import { createShellRuntime } from './shell'
 import { GrammarRegistry } from './syntax/grammar-registry'
 import { ViewerRegistry } from './viewers/registry'
@@ -44,6 +45,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   const emitter = new IdeEmitter()
   const shell = createShellRuntime(options.shell)
   const grammars = new GrammarRegistry()
+  const commands = new CommandRegistry()
   const stopGrammarDiagnostics = grammars.onDiagnostic((d) => workbench?.showBanner(`Syntax highlighting for ${d.language} is unavailable. The file shows as plain text.`))
   const placeholder = document.createElement('div')
   placeholder.className = 'ide-loading'
@@ -77,12 +79,12 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   }
 
   /** The chords the door reports as reserved for this workspace. An absent capability answer reserves none. */
-  async function reservedShortcuts(workspaceId: string): Promise<string[]> {
+  async function capabilities(workspaceId: string): Promise<{ reserved: string[]; profiles: string[] }> {
     try {
       const caps = await source.invoke('workspace.capabilities.get', { workspace_id: workspaceId })
-      return caps.reserved_shortcuts
+      return { reserved: caps.reserved_shortcuts, profiles: caps.keybinding_profiles }
     } catch (error) {
-      if (error instanceof RefusalError) return []
+      if (error instanceof RefusalError) return { reserved: [], profiles: [] }
       throw error
     }
   }
@@ -92,7 +94,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
       const ws = await resolveWorkspace()
       if (disposed) return
       workspace = ws
-      const reserved = await reservedShortcuts(ws.id)
+      const { reserved, profiles } = await capabilities(ws.id)
       if (disposed) return
       const files = source.fileStore(ws.id)
       store = new BufferStore(files, { readOnly: source.isDemo })
@@ -113,6 +115,8 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
         shell,
         viewers: new ViewerRegistry(options.viewers),
         grammars,
+        commands,
+        keymapProfiles: profiles,
         emitter,
         confirm,
         layout: options.layout ?? 'auto',

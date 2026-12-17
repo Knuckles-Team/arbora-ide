@@ -11,6 +11,8 @@ import type { ConfirmBroker } from './confirm'
 import { KEY_ROW_KEYS, keyLabel } from '../fallbacks'
 import { watchFocusExit } from '../focus'
 import { chordOf, isReserved, mergeReserved } from '../keys'
+import { Palette, type PaletteMode } from '../commands/palette'
+import type { CommandRegistry } from '../commands/registry'
 import { LANGUAGE_NAMES, languageOf, type GrammarRegistry } from '../syntax/grammar-registry'
 import { chunkViewer } from '../viewers/chunk-view'
 import type { ViewerRegistry } from '../viewers/registry'
@@ -30,6 +32,9 @@ export interface WorkbenchDeps {
   shell: ShellRuntime
   viewers: ViewerRegistry
   grammars: GrammarRegistry
+  commands: CommandRegistry
+  /** The key binding profiles the served capabilities list. */
+  keymapProfiles: string[]
   emitter: IdeEmitter
   confirm: ConfirmBroker
   layout: 'auto' | 'wide' | 'compact'
@@ -61,6 +66,9 @@ export class Workbench {
   private readonly panelHost: HTMLElement
   private readonly open = new Map<string, Open>()
   private readonly order: string[] = []
+  /** Files in the order they were last active, most recent first. */
+  private readonly recent: string[] = []
+  private readonly palette: Palette
   private readonly watchers = new Map<string, { count: number; channel: Channel | null }>()
   private readonly offs: (() => void)[] = []
   private layoutRecord: LayoutRecord
@@ -122,6 +130,17 @@ export class Workbench {
     this.root.append(side, splitterX, main, this.statusLine)
     deps.container.append(this.root)
 
+    this.palette = new Palette({
+      container: this.root,
+      commands: deps.commands,
+      sources: { recent: () => [...this.recent], loaded: () => this.tree.loadedFiles() },
+      openFile: (p) => void this.openFile(p),
+      goToLine: (n) => this.goToLine(n),
+      symbols: () => (this.active ? (this.editorOf(this.active)?.outline() ?? []) : []),
+      loadMoreFiles: () => this.tree.loadMorePages(),
+      restoreFocus: () => this.focusActive(),
+    })
+    this.offs.push(() => this.palette.dispose(), ...this.registerCommands())
     this.offs.push(deps.store.subscribe((e) => this.onBuffer(e)))
     const key = (e: KeyboardEvent) => this.onKey(e)
     this.root.addEventListener('keydown', key)
@@ -154,6 +173,60 @@ export class Workbench {
   }
 
   private readonly notices: HTMLElement
+  /** The commands of the workbench in the one registry (IDE-EDITOR-R001.5). */
+  private registerCommands(): (() => void)[] {
+    const reg = (id: string, title: string, run: () => void | Promise<void>, chord?: string, enabled?: () => boolean): (() => void) =>
+      this.deps.commands.register({ id, title, run, chord, enabled })
+    const hasFile = (): boolean => this.active !== null
+    const editor = (): EditorHandle | null => (this.active ? this.editorOf(this.active) : null)
+    const offs = [
+      reg('palette.commands', 'Show all commands', () => this.palette.show('commands'), 'Mod-Shift-p'),
+      reg('file.quickOpen', 'Go to file', () => this.palette.show('files'), 'Mod-p'),
+      reg('editor.goToLine', 'Go to line', () => this.palette.show('line'), 'Mod-g', hasFile),
+      reg('editor.goToSymbol', 'Go to symbol in file', () => this.palette.show('symbol'), 'Mod-Shift-o', hasFile),
+      reg('file.save', 'Save file', () => this.save(), 'Mod-s', hasFile),
+      reg('file.close', 'Close file', async () => void (this.active && (await this.closeFile(this.active))), undefined, hasFile),
+      reg('editor.find', 'Find and replace', () => void editor()?.run('openFind'), undefined, () => editor() !== null),
+      reg('editor.foldAll', 'Fold all', () => void editor()?.run('foldAll'), undefined, () => editor() !== null),
+      reg('editor.unfoldAll', 'Unfold all', () => void editor()?.run('unfoldAll'), undefined, () => editor() !== null),
+      reg('editor.toggleWrap', 'Toggle word wrap', () => {
+        this.wrapOn = !this.wrapOn
+        editor()?.setWrap(this.wrapOn)
+      }, undefined, () => editor() !== null),
+      reg('terminal.toggle', 'Show terminal', () => void this.showPanel('terminal')),
+      reg('workspace.copyPath', 'Copy path of the file', () => this.deps.shell.copyText(this.active ?? ''), undefined, hasFile),
+    ]
+    for (const profile of this.deps.keymapProfiles) {
+      offs.push(
+        reg(`keymap.profile.${profile}`, `Keymap profile: ${profile}`, () => {
+          this.layoutRecord.keymap_profile = profile
+          this.persist()
+          this.say(profile === 'default' ? 'Keymap profile: default.' : `Keymap profile ${profile} is recorded. This build applies the default bindings.`, false)
+        }),
+      )
+    }
+    return offs
+  }
+
+  private wrapOn = false
+
+  /** Move the cursor of the active editor to a 1-based line. */
+  goToLine(line: number): void {
+    const editor = this.active ? this.editorOf(this.active) : null
+    editor?.goToLine(line)
+    this.focusActive()
+    this.renderStatus()
+  }
+
+  focusActive(): void {
+    if (this.active) this.editorOf(this.active)?.focus()
+  }
+
+  /** The palette, for tests and the host: open it in a mode. */
+  showPalette(mode: PaletteMode): void {
+    this.palette.show(mode)
+  }
+
   private keyRow!: { element: HTMLElement; dispose(): void }
 
   /** The in-page key row of the compact layout, or the host one when the shell declares `keyRow`. */
@@ -322,6 +395,10 @@ export class Workbench {
   activate(path: string): void {
     if (!this.open.has(path)) return
     this.active = path
+    const at = this.recent.indexOf(path)
+    if (at >= 0) this.recent.splice(at, 1)
+    this.recent.unshift(path)
+    if (this.recent.length > 20) this.recent.length = 20
     for (const [p, o] of this.open) o.host.hidden = p !== path
     this.tree.setActive(path)
     this.renderTabs()
@@ -566,9 +643,10 @@ export class Workbench {
   private onKey(e: KeyboardEvent): void {
     const chord = chordOf(e)
     if (isReserved(e, mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved))) return // a reserved chord reaches the host untouched
-    if (chord === 'Mod-s' && this.active) {
+    const command = this.deps.commands.list().find((c) => c.chord === chord)
+    if (command && (!command.enabled || command.enabled())) {
       e.preventDefault()
-      void this.save(this.active)
+      void this.deps.commands.run(command.id)
     }
   }
 

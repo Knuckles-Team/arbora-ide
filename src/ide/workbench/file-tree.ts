@@ -8,6 +8,8 @@ interface Dir {
   cursor: string | null
   loaded: boolean
   loading: boolean
+  /** The request in flight: a second caller waits for it instead of asking again. */
+  pending?: Promise<void>
   expanded: boolean
 }
 
@@ -49,6 +51,20 @@ export class FileTree {
     return [...this.dirs.entries()].filter(([, d]) => d.expanded).map(([p]) => p)
   }
 
+  /** Every file entry of the directory pages loaded so far, as workspace paths. */
+  loadedFiles(): string[] {
+    const out: string[] = []
+    for (const [dir, d] of this.dirs) for (const e of d.entries) if (e.kind !== 'dir') out.push(join(dir, e.name))
+    return out
+  }
+
+  /** Load the next page of every directory that has one. Returns whether any page loaded. */
+  async loadMorePages(): Promise<boolean> {
+    const more = [...this.dirs].filter(([, d]) => d.loaded && d.cursor !== null).map(([p]) => p)
+    for (const p of more) await this.loadPage(p)
+    return more.length > 0
+  }
+
   loadedPages(path: string): number {
     const d = this.dirs.get(path)
     return d ? Math.ceil(d.entries.length / PAGE_SIZE) : 0
@@ -60,9 +76,16 @@ export class FileTree {
   }
 
   /** Load the next page of one directory. A refusal is reported and leaves the pages already shown. */
-  async loadPage(path: string): Promise<void> {
+  loadPage(path: string): Promise<void> {
     const dir = this.dirs.get(path)
-    if (!dir || dir.loading || (dir.loaded && dir.cursor === null)) return
+    if (!dir) return Promise.resolve()
+    if (dir.loading) return dir.pending ?? Promise.resolve()
+    if (dir.loaded && dir.cursor === null) return Promise.resolve()
+    dir.pending = this.fetchPage(path, dir)
+    return dir.pending
+  }
+
+  private async fetchPage(path: string, dir: Dir): Promise<void> {
     dir.loading = true
     try {
       const page = await this.deps.files.list(path, dir.loaded ? dir.cursor : null)
@@ -73,6 +96,7 @@ export class FileTree {
       this.deps.onRefusal(error instanceof RefusalError ? error.state : mapRefusal(error), path)
     } finally {
       dir.loading = false
+      dir.pending = undefined
       this.render()
     }
   }

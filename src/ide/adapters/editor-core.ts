@@ -61,6 +61,8 @@ export interface EditorHandle {
   language(): string | null
   /** The outline from the parser tree: empty for plain text. */
   outline(): OutlineItem[]
+  /** Move the cursor to the start of a 1-based line and scroll it into view. */
+  goToLine(line: number): void
   /** Move the cursor to a document position and scroll it into view. */
   goTo(pos: number): void
   focus(): void
@@ -259,6 +261,10 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
       view.dispatch({ effects: language.reconfigure(grammarExtension(grammar) as Extension) })
     },
     outline: () => outlineOf(view.state),
+    goToLine(line) {
+      const n = Math.max(1, Math.min(line, view.state.doc.lines))
+      view.dispatch({ selection: { anchor: view.state.doc.line(n).from }, scrollIntoView: true })
+    },
     goTo(pos) {
       view.dispatch({ selection: { anchor: Math.max(0, Math.min(pos, view.state.doc.length)) }, scrollIntoView: true })
     },

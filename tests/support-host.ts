@@ -9,6 +9,9 @@ import { FakeHandle } from './support-channel'
 export class FakeHost {
   files = new Map<string, { text: string; rev: number; size?: number; bytes?: Uint8Array }>()
   contexts: Record<string, unknown>[] = []
+  /** What `workspace.capabilities.get` answers: the served reserved chords and key binding profiles. */
+  reserved: string[] = []
+  profiles: string[] = ['default']
   /** Text files whose bytes are served from a generator, so a 200 MiB file needs no memory. */
   generated = new Map<string, (offset: number, length: number) => string>()
   calls: { op: string; params: Record<string, unknown> }[] = []
@@ -105,6 +108,19 @@ export class FakeHost {
         const start = params.cursor ? Number(params.cursor) : 0
         return { schema_version: 1, entries: all.slice(start, start + 1000), next_cursor: start + 1000 < all.length ? String(start + 1000) : null }
       }
+      case 'workspace.capabilities.get':
+        return {
+          schema_version: 1,
+          workspace_id: this.workspace.id,
+          session_id: 's1',
+          protocol_versions: {},
+          features: {},
+          limits: {},
+          keybinding_profiles: this.profiles,
+          reserved_shortcuts: this.reserved,
+          focus_rules: {},
+          channel_kinds: ['watch', 'terminal'],
+        }
       case 'workspace.files.stat': {
         const f = this.files.get(path)
         if (!f) this.refuse('FILE_NOT_FOUND')

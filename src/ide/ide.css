@@ -1,6 +1,7 @@
 @import '@xterm/xterm/css/xterm.css';
 
 .ide {
+  position: relative;
   display: grid;
   grid-template-columns: var(--ide-tree-width, 240px) 4px 1fr;
   grid-template-rows: 1fr auto;
@@ -319,4 +320,65 @@
 .tok-macroName,
 .tok-definition {
   color: var(--ide-syn-name);
+}
+
+.ide-palette {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  z-index: 10;
+  width: min(560px, 92%);
+  transform: translateX(-50%);
+  background: var(--ide-panel-bg);
+  color: var(--ide-panel-fg);
+  border: 1px solid var(--ide-border);
+  border-radius: 6px;
+}
+
+.ide-palette[hidden] {
+  display: none;
+}
+
+.ide-palette-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: inherit;
+  background: var(--ide-editor-bg);
+  border: 0;
+  border-bottom: 1px solid var(--ide-border);
+  font: inherit;
+}
+
+.ide-palette-list {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.ide-palette-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.ide-palette-row[aria-selected='true'] {
+  background: var(--ide-accent);
+  color: var(--ide-accent-fg);
+}
+
+.ide-palette-row[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.ide-palette-status:empty {
+  display: none;
+}
+
+.ide-palette-status {
+  padding: 4px 10px;
 }
