@@ -18,3 +18,4 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 
 ## Local specifications
 
+- [IDE-EDITOR — Editor](editor/spec.md)
