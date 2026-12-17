@@ -10,7 +10,7 @@ Governing spec: [spec.md](spec.md).
 - Harness precedent: the city package browser test `e2e/embed.browser.ts` of `CITY-PACKAGE-R001.5`, row line `specs/package/requirements.md:14` of the city repository.
 - Cross-repo row: `CONN-WORKSPACE-CONNECTOR-HOST-R001.3` (environment resolution) and `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` (locations), planned in the workspace connector repository.
 - Cross-repo row: `CONN-WORKSPACE-CONNECTOR-PROCESSES-R001` (terminals) and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002` (language servers), planned in the same repository.
-- Cross-repo row: `ARBORA-OPS-R995.2` (channel endpoint) and `ARBORA-OPS-R995.4` (anonymous refusal), planned in the Arbora repository.
+- Cross-repo row: `ARBORA-OPS-R996.2` (channel endpoint) and `ARBORA-OPS-R996.4` (anonymous refusal), planned in the Arbora repository.
 - Cross-repo row: `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7` and `UNDERSTORY-SURFACES-R020.10`, the host acceptance rows.
 - Contract: `contracts/project-journey.md:1` and `contracts/host-acceptance.md:1`.
 - Entry point: `e2e/harness/host.ts` (planned), reached by `IDE-PROOF-R001.1` and `IDE-PROOF-R001.2`.

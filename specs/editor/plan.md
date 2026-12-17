@@ -77,8 +77,8 @@ none
 
 ## Cross-repo seams
 
-- Draft changesets and accept: `MEDULLA-SCM-R020.2` and `ARBORA-OPS-R995.1` provide; `IDE-EDITOR-R003.1`, `R003.2`, `R003.4` and `R006.2` consume. Contract: [changeset-review.md](contracts/changeset-review.md).
-- Context publishing: `ARBORA-OPS-R995.5` provides; `IDE-EDITOR-R004.1` consumes. Contract: [context-publishing.md](contracts/context-publishing.md).
+- Draft changesets and accept: `MEDULLA-SCM-R020.2` and `ARBORA-OPS-R996.1` provide; `IDE-EDITOR-R003.1`, `R003.2`, `R003.4` and `R006.2` consume. Contract: [changeset-review.md](contracts/changeset-review.md).
+- Context publishing: `ARBORA-OPS-R996.5` provides; `IDE-EDITOR-R004.1` consumes. Contract: [context-publishing.md](contracts/context-publishing.md).
 - Language server and debug channels: `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2` and `R003.1` provide; `IDE-EDITOR-R002.1` and `R002.3` consume. Contract: [language-and-debug-channels.md](contracts/language-and-debug-channels.md).
 - Files, watch and checks: `CONN-WORKSPACE-CONNECTOR-HOST-R002.1`, `R002.2`, `R002.4`, `R003.1`, `R004.2`, `R008.1` and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3` provide. `IDE-EDITOR-R001.1`, `R001.6`, `R002.2`, `R002.4` and `R007.3` consume. Contract: [files-watch-and-checks.md](contracts/files-watch-and-checks.md).
 - Presence and co-editing channels: `CONN-WORKSPACE-CONNECTOR-HOST-R007.1` and `R007.2` provide; `IDE-EDITOR-R008.1` and `R008.2` consume. Contract: [collab-channels.md](contracts/collab-channels.md).

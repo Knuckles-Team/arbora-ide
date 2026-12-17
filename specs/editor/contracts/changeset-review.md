@@ -4,7 +4,7 @@ The editor reads a draft changeset, shows its impact, and sends the chosen hunks
 
 Provider: medulla MEDULLA-SCM-R020.2
 Provider: medulla MEDULLA-SCM-R020.3
-Provider: arbora ARBORA-OPS-R995.1
+Provider: arbora ARBORA-OPS-R996.1
 Consumer: arbora-ide IDE-EDITOR-R003.1
 Consumer: arbora-ide IDE-EDITOR-R003.2
 Consumer: arbora-ide IDE-EDITOR-R003.4
@@ -42,4 +42,4 @@ The editor shows one worded state for each code and never retries an accept on i
 
 ## Test vectors
 
-`tests/ide/vectors/changeset-review.json` (planned) holds a three-file draft, an accept preview, an accept result and a `HUNK_STALE` answer. The editor tests in `tests/ide/review.test.ts` (planned) and the door tests of `ARBORA-OPS-R995.1` read the same file.
+`tests/ide/vectors/changeset-review.json` (planned) holds a three-file draft, an accept preview, an accept result and a `HUNK_STALE` answer. The editor tests in `tests/ide/review.test.ts` (planned) and the door tests of `ARBORA-OPS-R996.1` read the same file.

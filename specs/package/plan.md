@@ -89,6 +89,6 @@ Embed page -> `src/embed/main.ts` (planned) -> `checkHandshake` -> `createArbora
 
 ## Cross-repo seams
 
-- Workspace operations and channels: `ARBORA-OPS-R995.1`, `ARBORA-OPS-R995.2` and `ARBORA-OPS-R995.4` provide, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2` and `IDE-PACKAGE-R002.4` consume. Contract: [contracts/workspace-source.md](contracts/workspace-source.md).
+- Workspace operations and channels: `ARBORA-OPS-R996.1`, `ARBORA-OPS-R996.2` and `ARBORA-OPS-R996.4` provide, `IDE-PACKAGE-R002.1`, `IDE-PACKAGE-R002.2` and `IDE-PACKAGE-R002.4` consume. Contract: [contracts/workspace-source.md](contracts/workspace-source.md).
 - Host embedding: `IDE-PACKAGE-R001.4`, `IDE-PACKAGE-R003.2`, `IDE-PACKAGE-R003.3` and `IDE-PACKAGE-R003.4` provide; `OVERSTORY-IDE-R001.3`, `AXIL-CLIENT-R030.1`, `AXIL-CLIENT-R030.2`, `UNDERSTORY-SURFACES-R020.1` and `UNDERSTORY-SURFACES-R020.3` consume. Contract: [contracts/host-embedding.md](contracts/host-embedding.md).
 - Release lane: `PIPE-RELEASE-R033` provides the shared npm lane that `IDE-PACKAGE-R001.1` consumes. Contract: [contracts/npm-lane.md](contracts/npm-lane.md).

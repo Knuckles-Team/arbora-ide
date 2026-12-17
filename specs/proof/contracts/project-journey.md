@@ -7,8 +7,8 @@ Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R001
 Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R002
 Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R004
 Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R005
-Provider: arbora ARBORA-OPS-R995.2
-Provider: arbora ARBORA-OPS-R995.7
+Provider: arbora ARBORA-OPS-R996.2
+Provider: arbora ARBORA-OPS-R996.7
 Consumer: arbora-ide IDE-PROOF-R001.1
 Consumer: arbora-ide IDE-PROOF-R001.2
 Consumer: arbora-ide IDE-PROOF-R001.3
