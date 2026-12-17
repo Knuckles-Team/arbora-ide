@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "digest": "fd164fd8feab6673bcf8c3555e2db282d17a700a8f07c7b4cbdbfdc16044bca6",
+  "operations": [
+    {
+      "name": "workspace.capabilities.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.changeset.accept_hunks",
+      "scope": "workspace:write",
+      "effect": "plan"
+    },
+    {
+      "name": "workspace.changeset.discard",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.changeset.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.changeset.impact",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.changeset.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.changeset.propose",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.channel.open",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.checks.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.close",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.context.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.context.set",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.files.create",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.files.delete",
+      "scope": "workspace:write",
+      "effect": "plan"
+    },
+    {
+      "name": "workspace.files.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.files.read",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.files.rename",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.files.stat",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.files.write",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.open",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.packs.admit",
+      "scope": "workspace:exec",
+      "effect": "plan"
+    },
+    {
+      "name": "workspace.packs.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.ports.forward",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.ports.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.ports.unforward",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.search.text",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.tasks.cancel",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.tasks.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.tasks.list",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.tasks.run",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.tasks.run_affected",
+      "scope": "workspace:exec",
+      "effect": "exec"
+    },
+    {
+      "name": "workspace.trust.get",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.trust.set",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.vcs.branch",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.vcs.commit",
+      "scope": "workspace:write",
+      "effect": "plan"
+    },
+    {
+      "name": "workspace.vcs.diff",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.vcs.push",
+      "scope": "workspace:write",
+      "effect": "plan"
+    },
+    {
+      "name": "workspace.vcs.stage",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.vcs.status",
+      "scope": "workspace:read",
+      "effect": "read"
+    },
+    {
+      "name": "workspace.vcs.switch",
+      "scope": "workspace:write",
+      "effect": "write"
+    },
+    {
+      "name": "workspace.vcs.unstage",
+      "scope": "workspace:write",
+      "effect": "write"
+    }
+  ]
+}

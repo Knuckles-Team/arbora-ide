@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "digest": "485b2a95053c6e8bb13a8638edecf52e69b7661d3b6ce8e5c4bd1ee53c3faf09",
+  "codes": [
+    {
+      "code": "CAPABILITY_ABSENT",
+      "owner": "scion-sdk",
+      "class": "unavailable"
+    },
+    {
+      "code": "CHANGESET_INVALID",
+      "owner": "arbora",
+      "class": "invalid"
+    },
+    {
+      "code": "CHANNEL_BACKPRESSURE",
+      "owner": "scion-sdk",
+      "class": "limit"
+    },
+    {
+      "code": "CHANNEL_KIND_UNKNOWN",
+      "owner": "scion-sdk",
+      "class": "invalid"
+    },
+    {
+      "code": "CHANNEL_LIMIT",
+      "owner": "arbora",
+      "class": "limit"
+    },
+    {
+      "code": "CHANNEL_MESSAGE_TOO_LARGE",
+      "owner": "scion-sdk",
+      "class": "limit"
+    },
+    {
+      "code": "CHANNEL_RESUME_EXPIRED",
+      "owner": "scion-sdk",
+      "class": "unavailable"
+    },
+    {
+      "code": "CHANNEL_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
+      "code": "CHECK_RESULT_INVALID",
+      "owner": "repository-manager",
+      "class": "invalid"
+    },
+    {
+      "code": "CLIENT_UNAVAILABLE",
+      "owner": "scion-sdk",
+      "class": "unavailable"
+    },
+    {
+      "code": "CONFIGURATION_MISSING",
+      "owner": "scion-sdk",
+      "class": "unavailable"
+    },
+    {
+      "code": "CONFIRMATION_REQUIRED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "CONTEXT_TOO_LARGE",
+      "owner": "arbora",
+      "class": "limit"
+    },
+    {
+      "code": "CONTEXT_WITHHELD",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "DRAFT_NOT_FOUND",
+      "owner": "arbora",
+      "class": "not_found"
+    },
+    {
+      "code": "DRAFT_STATE_ILLEGAL",
+      "owner": "arbora",
+      "class": "state"
+    },
+    {
+      "code": "ENVIRONMENT_UNRESOLVED",
+      "owner": "repository-manager",
+      "class": "invalid"
+    },
+    {
+      "code": "FILE_CONFLICT",
+      "owner": "arbora",
+      "class": "conflict"
+    },
+    {
+      "code": "FILE_NOT_FOUND",
+      "owner": "arbora",
+      "class": "not_found"
+    },
+    {
+      "code": "FILE_TOO_LARGE",
+      "owner": "arbora",
+      "class": "limit"
+    },
+    {
+      "code": "HOST_CONTRACT_UNSUPPORTED",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "HOST_ORIGIN_REFUSED",
+      "owner": "arbora-ide",
+      "class": "denied"
+    },
+    {
+      "code": "HUNK_STALE",
+      "owner": "arbora",
+      "class": "conflict"
+    },
+    {
+      "code": "INVALID_ARGUMENT",
+      "owner": "arbora",
+      "class": "invalid"
+    },
+    {
+      "code": "LANE_QUOTA_EXCEEDED",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "NO_CREDENTIAL",
+      "owner": "understory",
+      "class": "denied"
+    },
+    {
+      "code": "NOT_FOUND",
+      "owner": "arbora",
+      "class": "not_found"
+    },
+    {
+      "code": "OFFLINE_CONFLICT",
+      "owner": "arbora-ide",
+      "class": "conflict"
+    },
+    {
+      "code": "OP_NOT_ALLOWED",
+      "owner": "arbora-ide",
+      "class": "denied"
+    },
+    {
+      "code": "PACK_DIGEST_MISMATCH",
+      "owner": "arbora",
+      "class": "invalid"
+    },
+    {
+      "code": "PACK_NOT_ADMITTED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "PATH_ESCAPE",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "PATH_NOT_REVIEWED",
+      "owner": "repository-manager",
+      "class": "conflict"
+    },
+    {
+      "code": "PATH_READ_DENIED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "PATH_WRITE_DENIED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "PAYLOAD_TOO_LARGE",
+      "owner": "arbora",
+      "class": "limit"
+    },
+    {
+      "code": "PORT_LIMIT",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "PORT_NOT_FORWARDED",
+      "owner": "repository-manager",
+      "class": "not_found"
+    },
+    {
+      "code": "PREVIEW_ORIGIN_REFUSED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "RECORD_INVALID",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "REVISION_NOT_ON_CHAIN",
+      "owner": "arbora",
+      "class": "invalid"
+    },
+    {
+      "code": "SCOPE_REQUIRED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "SEARCH_LIMIT",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "SECRET_REFERENCE_UNRESOLVED",
+      "owner": "repository-manager",
+      "class": "invalid"
+    },
+    {
+      "code": "SHELL_CAPABILITY_ABSENT",
+      "owner": "arbora-ide",
+      "class": "unavailable"
+    },
+    {
+      "code": "SOURCE_CONFLICT",
+      "owner": "arbora",
+      "class": "conflict"
+    },
+    {
+      "code": "SURFACE_ORIGIN_REFUSED",
+      "owner": "understory",
+      "class": "denied"
+    },
+    {
+      "code": "TASK_LIMIT",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "TERMINAL_ELEVATION_REQUIRED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "TERMINAL_FRAME_INVALID",
+      "owner": "repository-manager",
+      "class": "invalid"
+    },
+    {
+      "code": "TERMINAL_LIMIT",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "TOOL_NOT_ADMITTED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "UNAVAILABLE_OFFLINE",
+      "owner": "arbora-ide",
+      "class": "unavailable"
+    },
+    {
+      "code": "UPSTREAM_LICENCE_REFUSED",
+      "owner": "arbora-ide",
+      "class": "denied"
+    },
+    {
+      "code": "UPSTREAM_NOTICE_MISSING",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "UPSTREAM_TIER_VIOLATION",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "UPSTREAM_TYPE_LEAKED",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "UPSTREAM_UNREGISTERED",
+      "owner": "arbora-ide",
+      "class": "invalid"
+    },
+    {
+      "code": "VCS_GATES_FAILED",
+      "owner": "repository-manager",
+      "class": "conflict"
+    },
+    {
+      "code": "WATCH_OVERFLOW",
+      "owner": "repository-manager",
+      "class": "limit"
+    },
+    {
+      "code": "WORKSPACE_ANONYMOUS_REFUSED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "WORKSPACE_FORBIDDEN",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "WORKSPACE_LOCATION_UNREACHABLE",
+      "owner": "arbora",
+      "class": "unavailable"
+    },
+    {
+      "code": "WORKSPACE_NOT_FOUND",
+      "owner": "arbora",
+      "class": "not_found"
+    },
+    {
+      "code": "WORKSPACE_STATE_ILLEGAL",
+      "owner": "arbora",
+      "class": "state"
+    },
+    {
+      "code": "WORKSPACE_TRUST_REQUIRED",
+      "owner": "arbora",
+      "class": "denied"
+    },
+    {
+      "code": "WRITE_CONFLICT",
+      "owner": "arbora",
+      "class": "conflict"
+    }
+  ]
+}

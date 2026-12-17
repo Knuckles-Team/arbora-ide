@@ -1,0 +1,177 @@
+{
+  "Workspace": {
+    "schema_version": 1,
+    "id": "ws-1",
+    "tenant": "t1",
+    "repository": "org/app",
+    "branch": "main",
+    "revision": "abc123",
+    "location": "container",
+    "state": "Ready",
+    "trust": "Trusted",
+    "provider": "host",
+    "environment": {
+      "source": "devcontainer",
+      "status": "ready",
+      "versions": {
+        "node": "22"
+      }
+    },
+    "secret_refs": [
+      {
+        "name": "npm",
+        "scheme": "broker"
+      }
+    ],
+    "denied": [
+      ".env"
+    ],
+    "rev": "w1",
+    "updated_at": "2026-12-17T00:00:00Z"
+  },
+  "FileEntry": {
+    "schema_version": 1,
+    "name": "main.ts",
+    "kind": "file",
+    "size": 12,
+    "mtime_ns": 1,
+    "rev": "r1",
+    "secret_hint": false,
+    "link_target": null
+  },
+  "FileRead": {
+    "schema_version": 1,
+    "path": "src/main.ts",
+    "offset": 0,
+    "length": 12,
+    "content": "let a = 1;\n",
+    "encoding": "utf-8",
+    "binary": false,
+    "rev": "r1",
+    "next_offset": null
+  },
+  "FileWriteResult": {
+    "schema_version": 1,
+    "path": "src/main.ts",
+    "rev": "r2",
+    "size": 14
+  },
+  "WorkspaceContext": {
+    "schema_version": 1,
+    "workspace_id": "ws-1",
+    "active_file": "src/main.ts",
+    "selection": {
+      "start": 0,
+      "end": 3,
+      "text": "let"
+    },
+    "cursor": {
+      "line": 1,
+      "column": 1
+    },
+    "dirty": [],
+    "open_files": [
+      "src/main.ts"
+    ],
+    "diagnostics_count": {
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    "trust": "Trusted",
+    "task_status": null,
+    "digest": "d1"
+  },
+  "DraftChangeset": {
+    "schema_version": 1,
+    "id": "dr1",
+    "workspace_id": "ws-1",
+    "base_revision": "abc123",
+    "author": {
+      "kind": "agent",
+      "id": "run-9"
+    },
+    "state": "Open",
+    "reason": "rename",
+    "spec_rows": [
+      "IDE-EDITOR-R003.1"
+    ],
+    "hunk_count": 1,
+    "hunks": [
+      {
+        "schema_version": 1,
+        "id": "h1",
+        "path": "src/main.ts",
+        "old_start": 1,
+        "old_lines": 1,
+        "new_start": 1,
+        "new_lines": 1,
+        "patch": "@@ -1 +1 @@\n-a\n+b\n",
+        "state": "Proposed"
+      }
+    ]
+  },
+  "Hunk": {
+    "schema_version": 1,
+    "id": "h1",
+    "path": "src/main.ts",
+    "old_start": 1,
+    "old_lines": 1,
+    "new_start": 1,
+    "new_lines": 1,
+    "patch": "@@ -1 +1 @@\n-a\n+b\n",
+    "state": "Proposed"
+  },
+  "CheckRun": {
+    "schema_version": 1,
+    "id": "c1",
+    "kind": "test",
+    "name": "unit",
+    "state": "done",
+    "started_at": "2026-12-17T00:00:00Z",
+    "finished_at": "2026-12-17T00:00:05Z",
+    "summary": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "ChannelOpen": {
+    "schema_version": 1,
+    "channel_id": "tk1",
+    "session_id": "s1",
+    "kind": "terminal",
+    "resume_window_ms": 60000,
+    "max_message_bytes": 1048576,
+    "replay_bytes": 1048576,
+    "last_seq": 0
+  },
+  "WorkspaceCapabilities": {
+    "schema_version": 1,
+    "workspace_id": "ws-1",
+    "session_id": "s1",
+    "protocol_versions": {
+      "channel": 1
+    },
+    "features": {
+      "lsp": true
+    },
+    "limits": {
+      "max_terminals": 8
+    },
+    "keybinding_profiles": [
+      "default"
+    ],
+    "reserved_shortcuts": [
+      "Mod-k"
+    ],
+    "focus_rules": {
+      "escape_twice_ms": 800
+    },
+    "channel_kinds": [
+      "watch",
+      "terminal",
+      "lsp"
+    ]
+  }
+}
