@@ -26,6 +26,7 @@ export default defineConfig({
       entry: {
         'ide/index': resolve('src/ide/index.ts'),
         'source/index': resolve('src/source/index.ts'),
+        'bin/fetch-embed': resolve('src/bin/fetch-embed.ts'),
       },
       formats: ['es'],
       cssFileName: 'ide/ide',

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -48,8 +48,13 @@ describe('IDE-PACKAGE-R001.1', () => {
     // The data files: the operation list and the embed digests.
     const ops = JSON.parse(readFileSync(join(root, 'dist/source/operations.json'), 'utf8')) as { operations: unknown[] }
     expect(ops.operations).toHaveLength(43)
-    const embed = JSON.parse(readFileSync(join(root, 'dist/embed.json'), 'utf8')) as { files: { path: string }[] }
-    expect(embed.files.map((f) => f.path)).toEqual(['arbora-ide.css', 'arbora-ide.js', 'index.html'])
+    const embed = JSON.parse(readFileSync(join(root, 'dist/embed.json'), 'utf8')) as { url: string; sha256: string; bytes: number }
+    expect(embed.url.startsWith('https://')).toBe(true)
+    expect(embed.sha256).toMatch(/^[0-9a-f]{64}$/)
+    const lock = JSON.parse(readFileSync(join(root, 'dist/embed.lock.json'), 'utf8')) as { files: { path: string }[] }
+    expect(lock.files.map((f) => f.path)).toEqual(['arbora-ide.css', 'arbora-ide.js', 'index.html'])
+    expect(statSync(join(root, `dist/release/arbora-ide-embed-${pkg.version}.tgz`)).size).toBe(embed.bytes)
+    expect(readFileSync(join(root, 'dist/bin/fetch-embed.js'), 'utf8').startsWith('#!/usr/bin/env node')).toBe(true)
     // The embed page carries the CSP of the row and points at the built script.
     const html = readFileSync(join(root, 'dist/embed/index.html'), 'utf8')
     expect(html).toContain("connect-src 'none'")
