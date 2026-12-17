@@ -1,4 +1,4 @@
-import { refusalState, type Channel, type WorkspaceSource } from '../../source'
+import { type Channel, type WorkspaceSource } from '../../source'
 import { TerminalSession, type TerminalId } from './session'
 
 /** A workspace holds at most 8 terminals; the panel lists at most 8. */
@@ -60,8 +60,7 @@ export class TerminalPanel {
     for (const old of this.sessions.filter((s) => s.state === 'Refused')) this.closeTab(old)
     if (!terminalId && this.sessions.filter((s) => s.state !== 'Refused').length >= MAX_TERMINALS) {
       const refused = this.makeSession(this.sessions.length + 1)
-      refused.refusal = refusalState('TERMINAL_LIMIT')
-      refused.state = 'Refused'
+      refused.apply({ type: 'Refuse', refusal: 'TERMINAL_LIMIT' })
       return this.add(refused)
     }
     const session = this.makeSession(++this.counter)

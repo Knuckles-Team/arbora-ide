@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BufferStore } from '../../src/ide/buffer/buffer-store'
-import { BUFFER_EVENTS, BUFFER_STATES, bufferEdges, bufferTransition } from '../../src/ide/buffer/buffer-machine'
+import { BUFFER_EVENTS, BUFFER_STATES, bufferEdges, bufferReduce } from '../../src/ide/buffer/buffer-machine'
 import { detectEncoding, detectEol, detectIndent } from '../../src/ide/editor/detect'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
@@ -14,26 +14,19 @@ const setup = (files: Record<string, string> = { 'a.ts': 'one\ntwo\n' }) => {
 describe('IDE-EDITOR-R001.1', () => {
   // spec: IDE-EDITOR-R001.1
   it('buffer_machine_every_edge_and_save_conflict_opens_merge', async () => {
-    // Every pair of the machine: legal edges move, every other pair keeps the state.
-    const legal = new Map(bufferEdges().map(([f, e, t]) => [`${f}+${e}`, t]))
-    expect(legal.size).toBe(17)
-    let illegal = 0
-    for (const from of BUFFER_STATES)
-      for (const ev of BUFFER_EVENTS) {
-        const r = bufferTransition(from, ev)
-        const expected = legal.get(`${from}+${ev}`)
-        if (expected) expect(r).toEqual({ ok: true, state: expected })
-        else {
-          illegal += 1
-          expect(r).toEqual({ ok: false, state: from })
-        }
-      }
-    expect(illegal).toBe(BUFFER_STATES.length * BUFFER_EVENTS.length - 17)
+    // The pair-by-pair tests are generated from the data-model table in tests/ide/machines.test.ts; the count and the
+    // data of a state are checked here.
+    expect(bufferEdges()).toHaveLength(17)
+    expect(BUFFER_STATES).toHaveLength(6)
+    expect(BUFFER_EVENTS).toHaveLength(13)
+    expect(bufferReduce({ kind: 'Clean' }, { type: 'Edit', at: 5 })).toEqual({ ok: true, state: { kind: 'Dirty', since: 5 } })
+    expect(bufferReduce({ kind: 'Dirty', since: 5 }, { type: 'Edit', at: 9 })).toEqual({ ok: true, state: { kind: 'Dirty', since: 5 } })
+    expect(bufferReduce({ kind: 'Saving', since: 5, edited: false }, { type: 'Edit', at: 9 })).toEqual({ ok: true, state: { kind: 'Saving', since: 5, edited: true } })
 
     // Clean -> Dirty -> Saving -> Clean with If-Match = the revision that was read.
     const { host, store } = setup()
     const states: string[] = []
-    store.subscribe((e) => e.type === 'state' && states.push(store.get(e.path)!.state))
+    store.subscribe((e) => e.type === 'state' && states.push(store.get(e.path)!.state.kind))
     const buffer = await store.open('a.ts')
     expect(buffer.revision).toBe('r1')
     store.edit('a.ts', 'one\nTWO\n')
@@ -41,7 +34,7 @@ describe('IDE-EDITOR-R001.1', () => {
     const write = host.calls.find((c) => c.op === 'workspace.files.write')!
     expect(write.params).toMatchObject({ path: 'a.ts', content: 'one\nTWO\n', if_match: 'r1' })
     expect(typeof write.params.idempotency_key).toBe('string')
-    expect(buffer.state).toBe('Clean')
+    expect(buffer.state).toEqual({ kind: 'Clean' })
     expect(buffer.revision).toBe('r2')
     expect(states).toEqual(['Dirty', 'Saving', 'Clean'])
 
@@ -50,10 +43,10 @@ describe('IDE-EDITOR-R001.1', () => {
     const b2 = await slow.store.open('a.ts')
     slow.store.edit('a.ts', 'x\n')
     const saving = slow.store.save('a.ts')
-    expect(b2.state).toBe('Saving')
+    expect(b2.state.kind).toBe('Saving')
     slow.store.edit('a.ts', 'x\ny\n')
     await saving
-    expect(b2.state).toBe('Dirty')
+    expect(b2.state.kind).toBe('Dirty')
     expect(b2.text).toBe('x\ny\n')
     expect(slow.host.files.get('a.ts')!.text).toBe('x\n')
 
@@ -65,7 +58,7 @@ describe('IDE-EDITOR-R001.1', () => {
     c.store.edit('a.ts', 'mine\n')
     c.host.externalWrite('a.ts', 'theirs\n')
     await c.store.save('a.ts')
-    expect(b3.state).toBe('Conflict')
+    expect(b3.state.kind).toBe('Conflict')
     expect(b3.lastError?.code).toBe('FILE_CONFLICT')
     expect(b3.text).toBe('mine\n')
     expect(b3.theirs).toEqual({ text: 'theirs\n', revision: 'r2' })
@@ -75,10 +68,10 @@ describe('IDE-EDITOR-R001.1', () => {
     expect(c.host.files.get('a.ts')!.text).toBe('theirs\n')
     // The person merges and saves on the host's revision.
     c.store.resolveMerge('a.ts', 'theirs\nmine\n')
-    expect(b3.state).toBe('Dirty')
+    expect(b3.state.kind).toBe('Dirty')
     expect(b3.revision).toBe('r2')
     await c.store.save('a.ts')
-    expect(b3.state).toBe('Clean')
+    expect(b3.state.kind).toBe('Clean')
     expect(c.host.files.get('a.ts')!.text).toBe('theirs\nmine\n')
 
     // Take theirs reloads the host's version.
@@ -88,7 +81,7 @@ describe('IDE-EDITOR-R001.1', () => {
     t.host.externalWrite('a.ts', 'theirs\n')
     await t.store.save('a.ts')
     await t.store.takeTheirs('a.ts')
-    expect([b4.state, b4.text, b4.revision]).toEqual(['Clean', 'theirs\n', 'r2'])
+    expect([b4.state.kind, b4.text, b4.revision]).toEqual(['Clean', 'theirs\n', 'r2'])
 
     // A refusal other than a conflict returns to Dirty and keeps the edit; a deleted file leaves the theirs side empty.
     const f = setup()
@@ -96,7 +89,7 @@ describe('IDE-EDITOR-R001.1', () => {
     f.store.edit('a.ts', 'z\n')
     f.host.files.delete('a.ts')
     await f.store.save('a.ts')
-    expect([b5.state, b5.lastError?.code, b5.text]).toEqual(['Dirty', 'FILE_NOT_FOUND', 'z\n'])
+    expect([b5.state.kind, b5.lastError?.code, b5.text]).toEqual(['Dirty', 'FILE_NOT_FOUND', 'z\n'])
 
     // Close: a Clean buffer closes; a Dirty one needs discard.
     const d = setup({ 'a.ts': 'q', 'b.ts': 'w' })
@@ -122,7 +115,7 @@ describe('IDE-EDITOR-R001.1', () => {
     await store.externalChange('a.ts', host.revOf('a.ts'))
     const banner = events.find((e) => e.type === 'external')!
     expect(banner.at - t0).toBeLessThan(250)
-    expect([buffer.state, buffer.text, buffer.revision]).toEqual(['Clean', 'changed\n', 'r2'])
+    expect([buffer.state.kind, buffer.text, buffer.revision]).toEqual(['Clean', 'changed\n', 'r2'])
     const before = events.length
     await store.externalChange('a.ts', buffer.revision)
     expect(events).toHaveLength(before)
@@ -130,7 +123,7 @@ describe('IDE-EDITOR-R001.1', () => {
     store.edit('a.ts', 'mine\n')
     host.externalWrite('a.ts', 'again\n')
     await store.externalChange('a.ts', host.revOf('a.ts'))
-    expect(buffer.state).toBe('Conflict')
+    expect(buffer.state.kind).toBe('Conflict')
     expect(buffer.theirs?.text).toBe('again\n')
   })
 

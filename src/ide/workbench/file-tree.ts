@@ -1,3 +1,4 @@
+import { DIR_INITIAL, dirReduce, type DirEvent, type DirState } from './dir-machine'
 import { RefusalError, mapRefusal, type FileEntry, type FileStore, type RefusalState } from '../../source'
 
 /** The tree loads 1000 entries per page (IDE-EDITOR-R001.6). */
@@ -5,9 +6,8 @@ export const PAGE_SIZE = 1000
 
 interface Dir {
   entries: FileEntry[]
-  cursor: string | null
-  loaded: boolean
-  loading: boolean
+  /** The paging lifecycle as data, moved only by `dirReduce`. */
+  machine: DirState
   /** The request in flight: a second caller waits for it instead of asking again. */
   pending?: Promise<void>
   expanded: boolean
@@ -43,7 +43,7 @@ export class FileTree {
     this.element.className = 'ide-tree'
     this.element.setAttribute('role', 'tree')
     this.element.setAttribute('aria-label', 'Files')
-    this.dirs.set('', { entries: [], cursor: null, loaded: false, loading: false, expanded: true })
+    this.dirs.set('', { entries: [], machine: DIR_INITIAL, expanded: true })
     this.element.addEventListener('keydown', (e) => this.onKey(e))
   }
 
@@ -60,7 +60,7 @@ export class FileTree {
 
   /** Load the next page of every directory that has one. Returns whether any page loaded. */
   async loadMorePages(): Promise<boolean> {
-    const more = [...this.dirs].filter(([, d]) => d.loaded && d.cursor !== null).map(([p]) => p)
+    const more = [...this.dirs].filter(([, d]) => d.machine.kind === 'Partial' || d.machine.kind === 'LoadingMore').map(([p]) => p)
     for (const p of more) await this.loadPage(p)
     return more.length > 0
   }
@@ -79,23 +79,29 @@ export class FileTree {
   loadPage(path: string): Promise<void> {
     const dir = this.dirs.get(path)
     if (!dir) return Promise.resolve()
-    if (dir.loading) return dir.pending ?? Promise.resolve()
-    if (dir.loaded && dir.cursor === null) return Promise.resolve()
+    if (dir.pending) return dir.pending
+    if (!this.move(dir, { type: 'Fetch' })) return Promise.resolve() // a complete directory has no next page
     dir.pending = this.fetchPage(path, dir)
     return dir.pending
   }
 
+  private move(dir: Dir, event: DirEvent): boolean {
+    const result = dirReduce(dir.machine, event)
+    if (result.ok) dir.machine = result.state
+    return result.ok
+  }
+
   private async fetchPage(path: string, dir: Dir): Promise<void> {
-    dir.loading = true
+    const more = dir.machine.kind === 'LoadingMore'
     try {
-      const page = await this.deps.files.list(path, dir.loaded ? dir.cursor : null)
-      dir.entries = dir.loaded ? [...dir.entries, ...page.entries] : page.entries
-      dir.cursor = page.next_cursor
-      dir.loaded = true
+      const page = await this.deps.files.list(path, dir.machine.kind === 'LoadingMore' ? dir.machine.cursor : null)
+      dir.entries = more ? [...dir.entries, ...page.entries] : page.entries
+      this.move(dir, page.next_cursor === null ? { type: 'PageLast' } : { type: 'PageOk', cursor: page.next_cursor })
     } catch (error) {
-      this.deps.onRefusal(error instanceof RefusalError ? error.state : mapRefusal(error), path)
+      const state = error instanceof RefusalError ? error.state : mapRefusal(error)
+      this.move(dir, { type: 'PageFailed', refusal: state.code })
+      this.deps.onRefusal(state, path)
     } finally {
-      dir.loading = false
       dir.pending = undefined
       this.render()
     }
@@ -105,8 +111,8 @@ export class FileTree {
   async refresh(path: string): Promise<void> {
     const dir = this.dirs.get(path)
     if (!dir) return
-    dir.loaded = false
-    dir.cursor = null
+    await dir.pending
+    this.move(dir, { type: 'Rescan' })
     dir.entries = []
     await this.loadPage(path)
     for (const [p, d] of this.dirs) if (p.startsWith(path === '' ? '' : `${path}/`) && p !== path && d.expanded && p.split('/').length === path.split('/').length + (path === '' ? 0 : 1)) await this.refresh(p)
@@ -115,13 +121,13 @@ export class FileTree {
   async toggle(path: string): Promise<void> {
     let dir = this.dirs.get(path)
     if (!dir) {
-      dir = { entries: [], cursor: null, loaded: false, loading: false, expanded: false }
+      dir = { entries: [], machine: DIR_INITIAL, expanded: false }
       this.dirs.set(path, dir)
     }
     dir.expanded = !dir.expanded
     if (dir.expanded) {
       this.deps.onExpand(path)
-      if (!dir.loaded) await this.loadPage(path)
+      if (dir.machine.kind === 'Unloaded' || dir.machine.kind === 'Failed') await this.loadPage(path)
     } else this.deps.onCollapse(path)
     this.render()
   }
@@ -164,7 +170,7 @@ export class FileTree {
       if (entry.kind === 'dir' && this.dirs.get(full)?.expanded) item.append(this.renderDir(full, level + 1))
       list.append(item)
     }
-    if (dir.cursor !== null) {
+    if (dir.machine.kind === 'Partial' || dir.machine.kind === 'LoadingMore') {
       const more = document.createElement('li')
       more.setAttribute('role', 'none')
       const button = document.createElement('button')

@@ -21,6 +21,8 @@ Secret-bearing fields: none of these records holds a token or secret content. `O
 
 ## State machine: buffer
 
+Lifecycle: `buffer`, row `IDE-EDITOR-R001.1`. One reducer `bufferReduce` in `src/ide/buffer/buffer-machine.ts`. The state is data: `Dirty`, `Saving` and `Conflict` carry `since` (the time of the first unsaved edit); `Saving` carries `edited` (a person typed during the save, so the save ends in Dirty).
+
 | From | Event | To |
 |---|---|---|
 | Clean | Edit | Dirty |
@@ -46,7 +48,89 @@ Terminal: Closed
 Refusal: FILE_CONFLICT
 Illegal pairs: Clean+Save, Clean+Discard, Clean+SaveOk, Clean+SaveOkWithNewEdits, Clean+SaveConflict, Clean+SaveFailed, Clean+ReloadDone, Clean+ReloadFailed, Clean+MergeResolved, Clean+TakeTheirs, Dirty+Close, Dirty+SaveOk, Dirty+SaveOkWithNewEdits, Dirty+SaveConflict, Dirty+SaveFailed, Dirty+ReloadDone, Dirty+ReloadFailed, Dirty+MergeResolved, Dirty+TakeTheirs, Reloading+Edit, Reloading+ExternalChange, Reloading+Close, Reloading+Save, Reloading+Discard, Reloading+SaveOk, Reloading+SaveOkWithNewEdits, Reloading+SaveConflict, Reloading+SaveFailed, Reloading+MergeResolved, Reloading+TakeTheirs, Closed+Edit, Closed+ExternalChange, Closed+Close, Closed+Save, Closed+Discard, Closed+SaveOk, Closed+SaveOkWithNewEdits, Closed+SaveConflict, Closed+SaveFailed, Closed+ReloadDone, Closed+ReloadFailed, Closed+MergeResolved, Closed+TakeTheirs, Saving+ExternalChange, Saving+Close, Saving+Save, Saving+Discard, Saving+ReloadDone, Saving+ReloadFailed, Saving+MergeResolved, Saving+TakeTheirs, Conflict+Edit, Conflict+ExternalChange, Conflict+Close, Conflict+Save, Conflict+SaveOk, Conflict+SaveOkWithNewEdits, Conflict+SaveConflict, Conflict+SaveFailed, Conflict+ReloadDone, Conflict+ReloadFailed.
 
+## State machine: terminal
+
+Lifecycle: `terminal`, row `IDE-EDITOR-R001.7`. One reducer `sessionReduce` in `src/ide/terminal/session-machine.ts` takes the state (a discriminated union on `kind`) and an event and returns the next state or a refusal. The state is a serializable value: `Replaying`, `Running`, `Exited` and `Closed` carry the replay statistics (`dropped`, `bytes`), `Exited` carries the exit status, `Closed` and `Refused` carry the refusal code.
+
+| From | Event | To |
+|---|---|---|
+| Opening | Opened | Running |
+| Opening | Refuse | Refused |
+| Opening | Close | Closed |
+| Running | ReplayBegin | Replaying |
+| Running | Exit | Exited |
+| Running | Detached | Closed |
+| Running | Close | Closed |
+| Replaying | ReplayBytes | Replaying |
+| Replaying | ReplayEnd | Running |
+| Replaying | Exit | Exited |
+| Replaying | Detached | Closed |
+| Replaying | Close | Closed |
+| Exited | Reopen | Opening |
+| Closed | Reopen | Opening |
+| Refused | Reopen | Opening |
+
+Initial: Opening
+Terminal: none (a closed, exited or refused terminal reopens by reattaching; the machine lives while the tab does)
+Refusal: TERMINAL_LIMIT (the ninth terminal), TERMINAL_ELEVATION_REQUIRED, CAPABILITY_ABSENT and WORKSPACE_FORBIDDEN from the door at open. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+
+## State machine: directory
+
+Lifecycle: `directory`, row `IDE-EDITOR-R001.6`. One reducer `dirReduce` in `src/ide/workbench/dir-machine.ts`. The state is data: `Partial` and `LoadingMore` carry the cursor of the next page, `Failed` carries the refusal code. Whether a directory is open in the tree is a view setting, not a lifecycle.
+
+| From | Event | To |
+|---|---|---|
+| Unloaded | Fetch | Loading |
+| Loading | PageOk | Partial |
+| Loading | PageLast | Complete |
+| Loading | PageFailed | Failed |
+| Partial | Fetch | LoadingMore |
+| Partial | Rescan | Unloaded |
+| LoadingMore | PageOk | Partial |
+| LoadingMore | PageLast | Complete |
+| LoadingMore | PageFailed | Partial |
+| Complete | Rescan | Unloaded |
+| Failed | Fetch | Loading |
+| Failed | Rescan | Unloaded |
+
+Initial: Unloaded
+Terminal: none
+Refusal: an illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. A page that fails shows the worded state of the door's refusal and keeps the pages already shown.
+
+## State machine: confirm
+
+Lifecycle: `confirm`, row `IDE-EDITOR-R007`. One reducer `confirmReduce` in `src/ide/workbench/confirm-machine.ts`: one plan-confirmed write waiting for a person. The state carries the question id.
+
+| From | Event | To |
+|---|---|---|
+| Asked | Approve | Approved |
+| Asked | Decline | Declined |
+| Asked | Dispose | Cancelled |
+
+Initial: Asked
+Terminal: Approved
+Refusal: an answer to a question already answered keeps the state and refuses `CONFIRMATION_REQUIRED`.
+
+## State machine: context
+
+Lifecycle: `context`, row `IDE-EDITOR-R004.1`. One reducer `contextReduce` in `src/ide/context-machine.ts`: the debounced publisher of the workspace context. The state carries the digest of the last published context and the time the next publish is due.
+
+| From | Event | To |
+|---|---|---|
+| Idle | Changed | Pending |
+| Idle | Published | Idle |
+| Idle | Dispose | Disposed |
+| Pending | Changed | Pending |
+| Pending | Published | Idle |
+| Pending | Dispose | Disposed |
+
+Initial: Idle
+Terminal: Disposed
+Refusal: a change or publish after dispose keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+
 ## State machine: hunk
+
+Lifecycle: `hunk`, row `IDE-EDITOR-R007`. Not built in this slice: the review view is a later slice, and the reducer arrives with its caller.
 
 | From | Event | To |
 |---|---|---|
@@ -65,6 +149,8 @@ Refusal: HUNK_STALE
 Illegal pairs: Proposed+ApplyOk, Proposed+ApplyStale, Proposed+Refresh, Proposed+Reopen, Accepted+Accept, Accepted+Reject, Accepted+BaseMoved, Accepted+Refresh, Accepted+Reopen, Rejected+Accept, Rejected+Reject, Rejected+BaseMoved, Rejected+ApplyOk, Rejected+ApplyStale, Rejected+Refresh, Stale+Accept, Stale+BaseMoved, Stale+ApplyOk, Stale+ApplyStale, Stale+Reopen, Applied+Accept, Applied+Reject, Applied+BaseMoved, Applied+ApplyOk, Applied+ApplyStale, Applied+Refresh, Applied+Reopen.
 
 ## State machine: offline
+
+Lifecycle: `offline`, row `IDE-EDITOR-R006`. One reducer `connectionReduce` in `src/ide/connection-machine.ts`; the workbench drives it from the host's `connection.update`. The state carries `edits`, the count of edits made while offline. The offline store is a later slice, so in this build a restored link syncs nothing and the machine passes Syncing to Online at once; `SyncOverlap` has no caller yet.
 
 | From | Event | To |
 |---|---|---|

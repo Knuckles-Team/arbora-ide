@@ -1,5 +1,5 @@
 import { backoffDelay } from './backoff'
-import { transition, type ChannelEvent, type ChannelState } from './channel-machine'
+import { CHANNEL_INITIAL, channelReduce, type ChannelEvent, type ChannelMachineState, type ChannelState } from './channel-machine'
 import { ChannelOpenSchema, decodeRecord, type ChannelOpen } from './records'
 import { mapRefusal, refuse, RefusalError, refusalState, type RefusalState } from './refusals'
 import { CHANNEL_KINDS, type ArboraTransport, type ChannelHandle, type ChannelKind, type FrameData } from './transport'
@@ -30,11 +30,8 @@ export class Channel {
   private readonly clock: ChannelClock
   private handle: ChannelHandle | undefined
   private _info: ChannelOpen | undefined
-  private _state: ChannelState = 'Connecting'
+  private _machine: ChannelMachineState = CHANNEL_INITIAL
   private _lastSeq = 0
-  private _closedWith: RefusalState | undefined
-  private deadline = 0
-  private attempt = 0
   private timer: ReturnType<typeof setTimeout> | undefined
   private inFlight = false
   private readonly messageListeners = new Set<MessageListener>()
@@ -50,7 +47,11 @@ export class Channel {
   }
 
   get state(): ChannelState {
-    return this._state
+    return this._machine.kind
+  }
+  /** The whole lifecycle as data: the machine state, the last delivered sequence and nothing hidden. */
+  snapshot(): { machine: ChannelMachineState; last_seq: number } {
+    return { machine: this._machine, last_seq: this._lastSeq }
   }
   get lastSeq(): number {
     return this._lastSeq
@@ -60,15 +61,15 @@ export class Channel {
   }
   /** The refusal that closed the channel, if any. */
   get closedWith(): RefusalState | undefined {
-    return this._closedWith
+    return this._machine.kind === 'Closed' && this._machine.refusal ? refusalState(this._machine.refusal) : undefined
   }
 
   private apply(event: ChannelEvent): boolean {
-    const result = transition(this._state, event)
+    const result = channelReduce(this._machine, event)
     if (!result.ok) return false
-    const previous = this._state
-    this._state = result.state
-    if (previous !== result.state) for (const l of [...this.stateListeners]) l(result.state, previous)
+    const previous = this._machine.kind
+    this._machine = result.state
+    if (previous !== result.state.kind) for (const l of [...this.stateListeners]) l(result.state.kind, previous)
     return true
   }
 
@@ -81,7 +82,7 @@ export class Channel {
       this._info = decodeRecord('ChannelOpen', ChannelOpenSchema, handle.info)
     } catch (error) {
       const state = error instanceof Error && error.name === 'RecordInvalidError' ? refusalState('RECORD_INVALID') : mapRefusal(error)
-      this.apply('Refused')
+      this.apply({ type: 'Refused', refusal: state.code })
       this.finish(state)
       throw new RefusalError(state)
     }
@@ -91,11 +92,11 @@ export class Channel {
       handle.onFrame((frame) => this.receive(frame.seq, frame.data)),
       handle.onDrop(() => this.dropped()),
     )
-    this.apply('Opened')
+    this.apply({ type: 'Opened' })
   }
 
   private receive(seq: number, data: FrameData): void {
-    if (this._state !== 'Open' && this._state !== 'Resuming') return
+    if (this._machine.kind !== 'Open' && this._machine.kind !== 'Resuming') return
     if (seq <= this._lastSeq) return // a replayed frame that was already delivered
     if (seq > this._lastSeq + 1) {
       // A gap: the missing frames are asked again from the last delivered sequence.
@@ -107,24 +108,23 @@ export class Channel {
   }
 
   private dropped(): void {
-    if (this._state === 'Connecting') {
-      this.apply('Dropped')
+    if (this._machine.kind === 'Connecting') {
+      this.apply({ type: 'Dropped', deadline: 0 })
       this.finish(refusalState('CLIENT_UNAVAILABLE'))
       return
     }
-    if (this._state === 'Open') {
-      this.apply('Dropped')
-      this.deadline = this.clock.now() + (this._info?.resume_window_ms ?? 60000)
-      this.attempt = 0
+    if (this._machine.kind === 'Open') {
+      this.apply({ type: 'Dropped', deadline: this.clock.now() + (this._info?.resume_window_ms ?? 60000) })
       this.schedule()
     }
     // A drop while Resuming is part of a running attempt and changes nothing.
   }
 
   private schedule(): void {
-    if (this._state !== 'Resuming' || this.timer !== undefined) return
-    let delay = backoffDelay(this.attempt, () => this.clock.random())
-    const remaining = this.deadline - this.clock.now()
+    const machine = this._machine
+    if (machine.kind !== 'Resuming' || this.timer !== undefined) return
+    let delay = backoffDelay(machine.attempt, () => this.clock.random())
+    const remaining = machine.deadline - this.clock.now()
     const expiring = delay >= remaining
     if (expiring) delay = Math.max(0, remaining)
     this.timer = setTimeout(() => {
@@ -134,39 +134,38 @@ export class Channel {
   }
 
   private async tryResume(expiring: boolean): Promise<void> {
-    if (this._state !== 'Resuming' || !this.handle) return
+    if (this._machine.kind !== 'Resuming' || !this.handle) return
     if (expiring) return this.expire()
     this.inFlight = true
     try {
       await this.handle.reopen(this._lastSeq + 1)
       this.inFlight = false
-      if (this._state !== 'Resuming') return
-      this.apply('Resumed')
+      if (this._machine.kind !== 'Resuming') return
+      this.apply({ type: 'Resumed' })
     } catch (error) {
       this.inFlight = false
-      if (this._state !== 'Resuming') return
+      if (this._machine.kind !== 'Resuming') return
       const state = mapRefusal(error)
       if (state.code === 'CHANNEL_RESUME_EXPIRED') return this.expire()
       if (!state.retryable) {
         // The door revoked the channel or refused the reconnect for good.
-        this.apply('Revoked')
+        this.apply({ type: 'Revoked', refusal: state.code })
         this.finish(state)
         return
       }
-      this.apply('Dropped')
-      this.attempt += 1
+      this.apply({ type: 'Dropped', deadline: 0 })
       this.schedule()
     }
   }
 
   private expire(): void {
-    this.apply('ResumeExpired')
+    this.apply({ type: 'ResumeExpired' })
     this.finish(refusalState('CHANNEL_RESUME_EXPIRED'))
   }
 
   /** Send one frame. It refuses on a channel that is not Open and on a frame above `max_message_bytes`. */
   send(data: FrameData): void {
-    if (this._state !== 'Open' || !this.handle) refuse('CHANNEL_STATE_ILLEGAL')
+    if (this._machine.kind !== 'Open' || !this.handle) refuse('CHANNEL_STATE_ILLEGAL')
     const max = this._info?.max_message_bytes ?? 1048576
     if (byteLength(data) > max) refuse('CHANNEL_MESSAGE_TOO_LARGE')
     this.handle!.send(data)
@@ -187,22 +186,21 @@ export class Channel {
 
   /** Ask for a replay now, from `fromSeq` (default: after the last delivered frame). A person's retry after a closed window opens a new channel instead. */
   async resume(fromSeq: number = this._lastSeq + 1): Promise<void> {
-    if (this._state !== 'Open' && this._state !== 'Resuming') refuse('CHANNEL_STATE_ILLEGAL')
+    if (this._machine.kind !== 'Open' && this._machine.kind !== 'Resuming') refuse('CHANNEL_STATE_ILLEGAL')
     if (!this.handle || this.inFlight) return
     if (fromSeq - 1 < this._lastSeq) this._lastSeq = fromSeq - 1 // the caller asks for frames again
     await this.handle.reopen(fromSeq)
-    if (this._state === 'Resuming') this.apply('Resumed')
+    if (this._machine.kind === 'Resuming') this.apply({ type: 'Resumed' })
   }
 
   /** Close the channel. A second call does nothing. */
   close(): void {
-    if (this._state === 'Closed') return
-    this.apply('Close')
+    if (this._machine.kind === 'Closed') return
+    this.apply({ type: 'Close' })
     this.finish(undefined)
   }
 
   private finish(reason: RefusalState | undefined): void {
-    this._closedWith = reason
     if (this.timer !== undefined) clearTimeout(this.timer)
     this.timer = undefined
     for (const off of this.unsubscribe.splice(0)) off()

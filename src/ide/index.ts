@@ -1,6 +1,7 @@
 import './theme.css'
 import { observeTheme, schemeOf } from './theme'
 import './ide.css'
+import { MOUNT_INITIAL, mountReduce, type MountEvent, type MountState } from './mount-machine'
 import { RefusalError, describeRefusal, mapRefusal, refusalState, type Workspace } from '../source'
 import type { IdeAction } from './actions'
 import { BufferStore } from './buffer/buffer-store'
@@ -53,9 +54,15 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   placeholder.textContent = 'Opening the workspace.'
   container.append(placeholder)
 
-  let disposed = false
+  /** The handle lifecycle as data, moved only by `mountReduce`. */
+  let mount: MountState = MOUNT_INITIAL
   let workspace: Workspace | null = null
-  let refusal: IdeSnapshot['refusal'] = null
+  const move = (event: MountEvent): boolean => {
+    const result = mountReduce(mount, event)
+    if (result.ok) mount = result.state
+    return result.ok
+  }
+  const disposed = (): boolean => mount.kind === 'Disposed'
   const layout: 'wide' | 'compact' = options.layout === 'compact' ? 'compact' : 'wide'
   let theme: string = schemeOf(container.getAttribute('data-theme'))
   // The host may also change the scheme by setting data-theme on the container.
@@ -92,10 +99,11 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   const ready: Promise<void> = (async () => {
     try {
       const ws = await resolveWorkspace()
-      if (disposed) return
+      if (disposed()) return
       workspace = ws
+      move({ type: 'WorkspaceResolved', workspace_id: ws.id })
       const { reserved, profiles } = await capabilities(ws.id)
-      if (disposed) return
+      if (disposed()) return
       const files = source.fileStore(ws.id)
       store = new BufferStore(files, { readOnly: source.isDemo })
       confirm = new ConfirmBroker(container, emitter)
@@ -130,10 +138,11 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
       if (options.platform?.hardwareKeyboard !== undefined) workbench.setHardwareKeyboard(options.platform.hardwareKeyboard)
       emitter.emit('connection', { state: 'Online' })
       await workbench.start()
+      move({ type: 'WorkbenchStarted' })
       for (const run of queued.splice(0)) run()
     } catch (error) {
       const state = error instanceof RefusalError ? error.state : mapRefusal(error)
-      refusal = { code: state.code, message: describeRefusal(state) }
+      move({ type: 'Refuse', code: state.code, message: describeRefusal(state) })
       placeholder.setAttribute('role', 'alert')
       placeholder.textContent = `${state.code}: ${state.message}`
     }
@@ -147,11 +156,11 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   const handle: IdeHandle = {
     async open(path) {
       await ready
-      if (!workbench) throw new RefusalError(refusalState(refusal?.code ?? 'WORKSPACE_NOT_FOUND'))
+      if (!workbench) throw new RefusalError(refusalState(mount.kind === 'Refused' ? mount.code : 'WORKSPACE_NOT_FOUND'))
       await workbench.openFile(path)
     },
     dispatch(action: IdeAction) {
-      if (disposed) return
+      if (disposed()) return
       switch (action.type) {
         case 'theme':
           theme = action.theme
@@ -167,7 +176,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
           afterReady(() => workbench?.setHardwareKeyboard(action.hardwareKeyboard))
           break
         case 'connection.update':
-          afterReady(() => workbench?.setConnection(action.online ? 'Online' : 'Offline'))
+          afterReady(() => workbench?.setOnline(action.online))
           break
         case 'review.open':
           afterReady(() => {
@@ -184,7 +193,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
       return {
         isDemo: source.isDemo,
         workspace,
-        refusal,
+        refusal: mount.kind === 'Refused' ? { code: mount.code, message: mount.message } : null,
         layout: snap?.layout ?? layout,
         connection: snap?.connection ?? 'Online',
         activePath: snap?.activePath ?? null,
@@ -196,8 +205,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
     },
     on: (event, listener) => emitter.on(event, listener),
     dispose() {
-      if (disposed) return
-      disposed = true
+      if (!move({ type: 'Dispose' })) return
       stopTheme()
       stopGrammarDiagnostics()
       context?.dispose()

@@ -2,7 +2,7 @@ export { createArboraSource, isPlanPreview, type WorkspaceSource } from './sourc
 export { createDemoSource, DEMO_LABEL, DEMO_WORKSPACE_ID } from './demo'
 export { createHostFileStore, parseWatchFrame, type FileStore, type WatchEvent } from './filestore'
 export { Channel, openChannel, type ChannelClock } from './channel'
-export { CHANNEL_EVENTS, CHANNEL_STATES, transition, type ChannelEvent, type ChannelState } from './channel-machine'
+export { CHANNEL_EVENTS, CHANNEL_STATES, channelReduce, type ChannelEvent, type ChannelMachineState, type ChannelState } from './channel-machine'
 export { describeRefusal, mapRefusal, refusalState, allRefusalStates, RefusalError, type RefusalState } from './refusals'
 export { isSecretPath, redactPath, redactText, SECRET_PATH_LABEL } from './redact'
 export { OPERATION_NAMES, PLAN_OPERATIONS, REGISTRY_DIGEST, isOperation, isPlanOperation, type OperationName, type ParamsOf, type ResultOf, type InvokeResult } from './operations'

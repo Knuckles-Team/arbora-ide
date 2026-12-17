@@ -11,6 +11,7 @@ import type { ConfirmBroker } from './confirm'
 import { KEY_ROW_KEYS, keyLabel } from '../fallbacks'
 import { watchFocusExit } from '../focus'
 import { chordOf, isReserved, mergeReserved } from '../keys'
+import { CONNECTION_INITIAL, connectionReduce, type ConnectionEvent, type ConnectionMachineState } from '../connection-machine'
 import { Palette, type PaletteMode } from '../commands/palette'
 import type { CommandRegistry } from '../commands/registry'
 import { LANGUAGE_NAMES, languageOf, type GrammarRegistry } from '../syntax/grammar-registry'
@@ -75,7 +76,8 @@ export class Workbench {
   private active: string | null = null
   private panel: string | null = null
   private theme = 'light'
-  private connection: ConnectionState = 'Online'
+  /** The connection lifecycle as data, moved only by `connectionReduce`. */
+  private connectionMachine: ConnectionMachineState = CONNECTION_INITIAL
   private dirtyKey = ''
   private resizeObserver: ResizeObserver | null = null
   private disposed = false
@@ -582,11 +584,22 @@ export class Workbench {
     this.root.dataset.theme = theme
   }
 
-  setConnection(state: ConnectionState): void {
-    if (state === this.connection) return
-    this.connection = state
+  /** The host reports the link up or down. Nothing is stored offline in this build, so a restored link has nothing to sync. */
+  setOnline(online: boolean): void {
+    const events: ConnectionEvent[] = online ? [{ type: 'ConnectionRestored' }, { type: 'SyncOk' }] : [{ type: 'ConnectionLost' }]
+    const before = this.connectionMachine.kind
+    for (const event of events) {
+      const result = connectionReduce(this.connectionMachine, event)
+      if (result.ok) this.connectionMachine = result.state
+      else break // a repeated report of the same state is not an edge
+    }
+    if (this.connectionMachine.kind === before) return
     this.renderStatus()
-    this.deps.emitter.emit('connection', { state })
+    this.deps.emitter.emit('connection', { state: this.connectionMachine.kind })
+  }
+
+  get connection(): ConnectionState {
+    return this.connectionMachine.kind
   }
 
   setHardwareKeyboard(on: boolean): void {
@@ -662,7 +675,7 @@ export class Workbench {
       label.className = 'ide-tab-label'
       label.setAttribute('role', 'tab')
       label.setAttribute('aria-selected', String(path === this.active))
-      const dirty = buffer && buffer.state !== 'Clean'
+      const dirty = buffer && buffer.state.kind !== 'Clean'
       label.textContent = `${path.slice(path.lastIndexOf('/') + 1)}${dirty ? ' *' : ''}`
       label.title = path
       label.addEventListener('click', () => this.activate(path))
@@ -709,7 +722,7 @@ export class Workbench {
       seg(EOL_LABEL[buffer.eol])
       seg(ENCODING_LABEL[buffer.encoding])
       seg(buffer.indent.kind === 'tabs' ? 'Tabs' : `Spaces: ${buffer.indent.size}`)
-      seg(buffer.readOnly ? 'Read only' : buffer.state)
+      seg(buffer.readOnly ? 'Read only' : buffer.state.kind)
       const lang = languageOf(buffer.path)
       seg(lang && editor?.language() ? LANGUAGE_NAMES[lang] : 'Plain Text')
     }

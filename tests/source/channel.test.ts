@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { backoffDelay } from '../../src/source/backoff'
-import { CHANNEL_EVENTS, CHANNEL_STATES, legalEdges, transition, type ChannelEvent, type ChannelState } from '../../src/source/channel-machine'
+import { CHANNEL_EVENTS, CHANNEL_STATES, channelReduce, legalEdges, type ChannelState } from '../../src/source/channel-machine'
 import { openChannel } from '../../src/source'
 import { FakeHandle, fakeTransport } from '../support-channel'
 
@@ -113,20 +113,17 @@ describe('IDE-PACKAGE-R002.2', () => {
 
   // spec: IDE-PACKAGE-R002.2
   it('every_edge_of_the_channel_machine_has_a_test', () => {
-    const legal = new Map(legalEdges().map(([from, ev, to]) => [`${from}+${ev}`, to]))
-    expect(legal.size).toBe(12)
-    for (const from of CHANNEL_STATES) {
-      for (const ev of CHANNEL_EVENTS as readonly ChannelEvent[]) {
-        const result = transition(from, ev as ChannelEvent)
-        const expected = legal.get(`${from}+${ev}`)
-        if (expected) expect(result).toEqual({ ok: true, state: expected })
-        else expect(result).toEqual({ ok: false, state: from, refusal: 'CHANNEL_STATE_ILLEGAL' })
-      }
+    // The pair-by-pair tests are generated in tests/source/machines.test.ts from the data-model table; here the table
+    // and the reducer agree on the count and the data a state carries.
+    const legal = legalEdges()
+    expect(legal).toHaveLength(12)
+    expect(channelReduce({ kind: 'Open' }, { type: 'Dropped', deadline: 500 })).toEqual({ ok: true, state: { kind: 'Resuming', deadline: 500, attempt: 0 } })
+    expect(channelReduce({ kind: 'Resuming', deadline: 500, attempt: 2 }, { type: 'Dropped', deadline: 0 })).toEqual({ ok: true, state: { kind: 'Resuming', deadline: 500, attempt: 3 } })
+    expect(channelReduce({ kind: 'Resuming', deadline: 500, attempt: 2 }, { type: 'ResumeExpired' })).toEqual({ ok: true, state: { kind: 'Closed', refusal: 'CHANNEL_RESUME_EXPIRED' } })
+    expect(channelReduce({ kind: 'Closed', refusal: null }, { type: 'Opened' })).toMatchObject({ ok: false, refusal: { code: 'CHANNEL_STATE_ILLEGAL' } })
+    for (const [from, ev] of legal) {
+      expect(CHANNEL_STATES).toContain(from)
+      expect(CHANNEL_EVENTS).toContain(ev)
     }
-    // The illegal pairs of data-model.md.
-    for (const ev of ['Resumed', 'ResumeExpired', 'Revoked'] as const) expect(transition('Connecting', ev).ok).toBe(false)
-    for (const ev of ['Opened', 'Refused', 'Resumed', 'ResumeExpired'] as const) expect(transition('Open', ev).ok).toBe(false)
-    for (const ev of ['Opened', 'Refused'] as const) expect(transition('Resuming', ev).ok).toBe(false)
-    for (const ev of CHANNEL_EVENTS) expect(transition('Closed', ev).ok).toBe(false)
   })
 })

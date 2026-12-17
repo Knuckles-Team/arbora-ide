@@ -1,5 +1,5 @@
 import { RefusalError, mapRefusal, refusalState, type FileRead, type FileStore, type RefusalState } from '../../source'
-import { bufferTransition, type BufferEvent, type BufferState } from './buffer-machine'
+import { BUFFER_INITIAL, bufferReduce, type BufferEvent, type BufferState } from './buffer-machine'
 import { detectEncoding, detectEol, detectIndent, EOL_TEXT, type Encoding, type Eol, type Indent } from '../editor/detect'
 
 /** A text file over 10 MiB opens read-only (IDE-EDITOR-R007.3). The first read asks for one byte more than the limit. */
@@ -35,6 +35,8 @@ export interface Buffer {
   /** The bytes of a binary file of 10 MiB or less, for the viewers. */
   bytes: Uint8Array | null
   theirs: Theirs | null
+  /** The host changed the file again while it reloaded: the reload runs once more when it ends. */
+  reloadAgain: boolean
   /** The last refusal of a save or reload. It carries the code only. */
   lastError: RefusalState | null
 }
@@ -73,8 +75,6 @@ export class BufferStore {
   private readonly buffers = new Map<string, Buffer>()
   private readonly listeners = new Set<(event: BufferStoreEvent) => void>()
   private readonly providers = new Map<string, () => string>()
-  private readonly editedWhileSaving = new Set<string>()
-  private readonly reloadAgain = new Set<string>()
   private readonly files: FileStore
   private readonly forceReadOnly: boolean
 
@@ -98,16 +98,15 @@ export class BufferStore {
     return [...this.buffers.values()]
   }
   dirtyPaths(): string[] {
-    return this.all().filter((b) => b.state === 'Dirty' || b.state === 'Saving' || b.state === 'Conflict').map((b) => b.path)
+    return this.all().filter((b) => b.state.kind === 'Dirty' || b.state.kind === 'Saving' || b.state.kind === 'Conflict').map((b) => b.path)
   }
 
   private apply(buffer: Buffer, event: BufferEvent): boolean {
-    const result = bufferTransition(buffer.state, event)
+    const result = bufferReduce(buffer.state, event)
     if (!result.ok) return false
-    if (buffer.state !== result.state) {
-      buffer.state = result.state
-      this.emit('state', buffer.path)
-    }
+    const changed = buffer.state.kind !== result.state.kind
+    buffer.state = result.state
+    if (changed) this.emit('state', buffer.path)
     return true
   }
 
@@ -129,7 +128,8 @@ export class BufferStore {
     const buffer: Buffer = {
       path,
       revision: read.rev,
-      state: 'Clean',
+      state: BUFFER_INITIAL,
+      reloadAgain: false,
       text,
       base: text,
       eol,
@@ -166,8 +166,7 @@ export class BufferStore {
       this.providers.delete(path)
       buffer.text = text
     }
-    if (buffer.state === 'Saving') this.editedWhileSaving.add(path)
-    this.apply(buffer, 'Edit')
+    this.apply(buffer, { type: 'Edit', at: Date.now() })
   }
 
   /** The text as it goes to the file: the buffer's line ending and no editor state. */
@@ -178,8 +177,7 @@ export class BufferStore {
   /** Save a dirty buffer with `if_match`. Ends in Clean, Dirty (refused or edited meanwhile) or Conflict. */
   async save(path: string): Promise<void> {
     const buffer = this.buffers.get(path)
-    if (!buffer || buffer.readOnly || !this.apply(buffer, 'Save')) return
-    this.editedWhileSaving.delete(path)
+    if (!buffer || buffer.readOnly || !this.apply(buffer, { type: 'Save' })) return
     const sent = this.textOf(path)
     buffer.lastError = null
     try {
@@ -187,21 +185,20 @@ export class BufferStore {
       buffer.revision = result.rev
       buffer.base = sent
       buffer.theirs = null
-      this.apply(buffer, this.editedWhileSaving.has(path) || this.textOf(path) !== sent ? 'SaveOkWithNewEdits' : 'SaveOk')
+      const edited = (buffer.state.kind === 'Saving' && buffer.state.edited) || this.textOf(path) !== sent
+      this.apply(buffer, edited ? { type: 'SaveOkWithNewEdits', at: Date.now() } : { type: 'SaveOk' })
     } catch (error) {
       const state = mapRefusal(error)
       if (state.code === 'FILE_CONFLICT') {
-        this.apply(buffer, 'SaveConflict')
+        this.apply(buffer, { type: 'SaveConflict' })
         buffer.lastError = state
         await this.fetchTheirs(buffer)
         this.emit('conflict', path)
       } else {
         buffer.lastError = state
-        this.apply(buffer, 'SaveFailed')
+        this.apply(buffer, { type: 'SaveFailed' })
         this.emit('error', path)
       }
-    } finally {
-      this.editedWhileSaving.delete(path)
     }
   }
 
@@ -221,17 +218,17 @@ export class BufferStore {
     const buffer = this.buffers.get(path)
     if (!buffer) return
     if (revision !== undefined && revision === buffer.revision) return // our own save
-    if (buffer.state === 'Clean') {
-      this.apply(buffer, 'ExternalChange')
+    if (buffer.state.kind === 'Clean') {
+      this.apply(buffer, { type: 'ExternalChange', at: Date.now() })
       this.emit('external', path)
       await this.reload(buffer)
-    } else if (buffer.state === 'Dirty') {
-      this.apply(buffer, 'ExternalChange')
+    } else if (buffer.state.kind === 'Dirty') {
+      this.apply(buffer, { type: 'ExternalChange', at: Date.now() })
       this.emit('external', path)
       await this.fetchTheirs(buffer)
       this.emit('conflict', path)
-    } else if (buffer.state === 'Reloading') {
-      this.reloadAgain.add(path)
+    } else if (buffer.state.kind === 'Reloading') {
+      buffer.reloadAgain = true
     }
     // Saving: the save result reports a stale revision itself. Conflict and Closed: nothing to add.
   }
@@ -244,7 +241,7 @@ export class BufferStore {
         buffer.size = stat.size
         buffer.revision = stat.rev
         buffer.bytes = null
-        this.apply(buffer, 'ReloadDone')
+        this.apply(buffer, { type: 'ReloadDone' })
         this.emit('reload', buffer.path)
         return
       }
@@ -256,39 +253,41 @@ export class BufferStore {
       buffer.encoding = encoding
       buffer.revision = read.rev
       buffer.theirs = null
-      this.apply(buffer, 'ReloadDone')
+      this.apply(buffer, { type: 'ReloadDone' })
       this.emit('reload', buffer.path)
     } catch (error) {
       buffer.lastError = mapRefusal(error)
-      this.apply(buffer, 'ReloadFailed')
+      this.apply(buffer, { type: 'ReloadFailed', at: Date.now() })
       this.emit('error', buffer.path)
     }
-    if (this.reloadAgain.delete(buffer.path) && buffer.state === 'Clean') await this.externalChange(buffer.path)
+    const again = buffer.reloadAgain
+    buffer.reloadAgain = false
+    if (again && buffer.state.kind === 'Clean') await this.externalChange(buffer.path)
   }
 
   /** In Conflict: keep the host's version and discard the local edits. */
   async takeTheirs(path: string): Promise<void> {
     const buffer = this.buffers.get(path)
-    if (buffer && this.apply(buffer, 'TakeTheirs')) await this.reload(buffer)
+    if (buffer && this.apply(buffer, { type: 'TakeTheirs' })) await this.reload(buffer)
   }
 
   /** In Conflict: the person merged. The merged text becomes the buffer text on the host's revision, still unsaved. */
   resolveMerge(path: string, merged: string): void {
     const buffer = this.buffers.get(path)
-    if (!buffer || buffer.state !== 'Conflict') return
+    if (!buffer || buffer.state.kind !== 'Conflict') return
     if (buffer.theirs?.revision) buffer.revision = buffer.theirs.revision
     if (buffer.theirs?.text !== null && buffer.theirs?.text !== undefined) buffer.base = buffer.theirs.text
     buffer.text = merged
     buffer.theirs = null
     this.providers.delete(path)
-    this.apply(buffer, 'MergeResolved')
+    this.apply(buffer, { type: 'MergeResolved' })
     this.emit('reload', path)
   }
 
   /** Close a Clean buffer. A buffer with unsaved edits closes only through `discard`. */
   close(path: string): boolean {
     const buffer = this.buffers.get(path)
-    if (!buffer || !this.apply(buffer, 'Close')) return false
+    if (!buffer || !this.apply(buffer, { type: 'Close' })) return false
     this.buffers.delete(path)
     this.providers.delete(path)
     this.emit('closed', path)
@@ -298,7 +297,7 @@ export class BufferStore {
   /** Drop a Dirty or Conflict buffer and its edits. */
   discard(path: string): boolean {
     const buffer = this.buffers.get(path)
-    if (!buffer || !this.apply(buffer, 'Discard')) return false
+    if (!buffer || !this.apply(buffer, { type: 'Discard' })) return false
     this.buffers.delete(path)
     this.providers.delete(path)
     this.emit('closed', path)

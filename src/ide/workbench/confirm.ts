@@ -1,7 +1,10 @@
 import type { PlanPreview } from '../../source'
 import type { IdeEmitter } from '../events'
+import { confirmReduce, type ConfirmEvent, type ConfirmState } from './confirm-machine'
 
 interface Pending {
+  /** The question as data, moved only by `confirmReduce`. */
+  machine: ConfirmState
   resolve(approved: boolean): void
   dialog: HTMLElement | null
 }
@@ -25,7 +28,7 @@ export class ConfirmBroker {
   ask(op: string, preview: PlanPreview): Promise<boolean> {
     const id = `confirm-${++this.counter}`
     return new Promise<boolean>((resolve) => {
-      const entry: Pending = { resolve, dialog: null }
+      const entry: Pending = { machine: { kind: 'Asked', id, op, plan_ref: preview.plan_ref }, resolve, dialog: null }
       this.pending.set(id, entry)
       const handled = this.emitter.emit('confirm', { id, op, summary: preview.summary, plan_ref: preview.plan_ref, expires_at: preview.expires_at })
       if (!handled) entry.dialog = this.showDialog(id, preview)
@@ -34,8 +37,16 @@ export class ConfirmBroker {
 
   /** The host's answer (`confirm.result`) or a click on the editor's own dialog. */
   answer(id: string, approved: boolean): void {
+    this.settle(id, approved ? { type: 'Approve' } : { type: 'Decline' })
+  }
+
+  private settle(id: string, event: ConfirmEvent): void {
     const entry = this.pending.get(id)
     if (!entry) return
+    const result = confirmReduce(entry.machine, event)
+    if (!result.ok) return
+    entry.machine = result.state
+    const approved = result.state.kind === 'Approved'
     this.pending.delete(id)
     entry.dialog?.remove()
     entry.resolve(approved)
@@ -63,6 +74,6 @@ export class ConfirmBroker {
 
   /** Cancel every open question (dispose). */
   dispose(): void {
-    for (const id of [...this.pending.keys()]) this.answer(id, false)
+    for (const id of [...this.pending.keys()]) this.settle(id, { type: 'Dispose' })
   }
 }

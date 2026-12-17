@@ -1,4 +1,5 @@
-import { RefusalError, mapRefusal, type Channel, type RefusalState } from '../../source'
+import { RefusalError, mapRefusal, refusalState, type Channel, type RefusalState } from '../../source'
+import { SESSION_INITIAL, sessionReduce, type ExitStatus, type SessionEvent, type SessionState, type SessionStateKind } from './session-machine'
 import { createTerminalView, type TerminalView } from '../adapters/terminal'
 
 /** Terminal frame tags (the host data model of the workspace processes family). */
@@ -6,12 +7,7 @@ export const TAG = { data: 0, resize: 1, exit: 2, replayBegin: 3, replayEnd: 4 }
 /** A frame carries at most 65536 bytes: one tag byte and up to 65535 payload bytes. */
 export const MAX_DATA = 65535
 
-export type SessionState = 'Opening' | 'Running' | 'Replaying' | 'Exited' | 'Closed' | 'Refused'
-
-export interface ExitStatus {
-  kind: 'code' | 'signal'
-  value: number
-}
+export type { ExitStatus, SessionState, SessionStateKind } from './session-machine'
 
 /** The terminal id the host knows the terminal by: the session id of the opened channel. */
 export type TerminalId = string
@@ -32,12 +28,8 @@ export interface SessionInit {
 export class TerminalSession {
   readonly id: number
   readonly title: string
-  state: SessionState = 'Opening'
-  refusal: RefusalState | null = null
-  exit: ExitStatus | null = null
-  replayDropped = 0
-  /** Bytes of the host scrollback drawn by the last replay. */
-  replayedBytes = 0
+  /** The whole lifecycle as data: one serializable value, moved only by `sessionReduce`. */
+  machine: SessionState = SESSION_INITIAL
   terminalId: TerminalId | null = null
   private channel: Channel | null = null
   private view: TerminalView | null = null
@@ -55,21 +47,43 @@ export class TerminalSession {
     return this.view?.element ?? null
   }
 
-  private set(state: SessionState): void {
-    this.state = state
+  get state(): SessionStateKind {
+    return this.machine.kind
+  }
+  /** The refusal that refused or closed the terminal, as its worded state. */
+  get refusal(): RefusalState | null {
+    const m = this.machine
+    return (m.kind === 'Refused' || m.kind === 'Closed') && m.refusal ? refusalState(m.refusal) : null
+  }
+  get exit(): ExitStatus | null {
+    return this.machine.kind === 'Exited' ? this.machine.exit : null
+  }
+  /** Bytes the host dropped from the scrollback before the last replay. */
+  get replayDropped(): number {
+    return 'dropped' in this.machine ? this.machine.dropped : 0
+  }
+  /** Bytes of the host scrollback drawn by the last replay. */
+  get replayedBytes(): number {
+    return 'bytes' in this.machine ? this.machine.bytes : 0
+  }
+
+  /** Apply one event. An illegal pair changes nothing. Returns whether the state moved. */
+  apply(event: SessionEvent): boolean {
+    const result = sessionReduce(this.machine, event)
+    if (!result.ok) return false
+    this.machine = result.state
     this.init.changed()
+    return true
   }
 
   /** Open (or reattach with `terminalId`) and draw. A refusal shows its worded state and opens no screen. */
   async open(terminalId?: TerminalId): Promise<void> {
-    this.set('Opening')
-    this.refusal = null
+    this.apply({ type: 'Reopen' })
     let channel: Channel
     try {
       channel = await this.init.openChannel(terminalId)
     } catch (error) {
-      this.refusal = error instanceof RefusalError ? error.state : mapRefusal(error)
-      this.set('Refused')
+      this.apply({ type: 'Refuse', refusal: (error instanceof RefusalError ? error.state : mapRefusal(error)).code })
       return
     }
     this.channel = channel
@@ -84,13 +98,10 @@ export class TerminalSession {
     this.offs.push(
       channel.onMessage((data) => this.receive(data)),
       channel.onClose((reason) => {
-        if (this.state !== 'Closed' && this.state !== 'Exited') {
-          this.refusal = reason ?? null
-          this.set('Closed')
-        }
+        this.apply({ type: 'Detached', refusal: reason?.code ?? null })
       }),
     )
-    this.set('Running')
+    this.apply({ type: 'Opened' })
     this.sendResize(this.view.fit(), true)
   }
 
@@ -99,23 +110,20 @@ export class TerminalSession {
     if (bytes.length === 0 || !this.view) return
     switch (bytes[0]) {
       case TAG.data:
-        if (this.state === 'Replaying') this.replayedBytes += bytes.length - 1
+        this.apply({ type: 'ReplayBytes', bytes: bytes.length - 1 })
         this.view.write(bytes.subarray(1))
         break
       case TAG.exit: {
         const kind = bytes[1] === 1 ? 'signal' : 'code'
         const value = bytes.length >= 6 ? new DataView(bytes.buffer, bytes.byteOffset + 2, 4).getInt32(0) : 0
-        this.exit = { kind, value }
-        this.set('Exited')
+        this.apply({ type: 'Exit', exit: { kind, value } })
         break
       }
       case TAG.replayBegin:
-        this.replayDropped = bytes.length >= 9 ? Number(new DataView(bytes.buffer, bytes.byteOffset + 1, 8).getBigUint64(0)) : 0
-        this.replayedBytes = 0
-        this.set('Replaying')
+        this.apply({ type: 'ReplayBegin', dropped: bytes.length >= 9 ? Number(new DataView(bytes.buffer, bytes.byteOffset + 1, 8).getBigUint64(0)) : 0 })
         break
       case TAG.replayEnd:
-        this.set('Running')
+        this.apply({ type: 'ReplayEnd' })
         break
       default:
         break // an unknown tag is the host's to refuse
@@ -161,13 +169,12 @@ export class TerminalSession {
     this.channel?.close()
     this.channel = null
     for (const off of this.offs.splice(0)) off()
-    if (this.state !== 'Exited') this.set('Closed')
+    this.apply({ type: 'Close' })
   }
 
   dispose(): void {
     this.detach()
     this.view?.dispose()
     this.view = null
-    this.state = 'Closed'
   }
 }

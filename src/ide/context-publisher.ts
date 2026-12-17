@@ -1,4 +1,5 @@
 import { RefusalError, isSecretPath, type Workspace, type WorkspaceContext, type WorkspaceSource } from '../source'
+import { CONTEXT_INITIAL, contextReduce, type ContextEvent, type ContextState } from './context-machine'
 import type { IdeEmitter } from './events'
 
 /** The context is published at most every 250 ms, bounded to 16 KiB, with at most 8 KiB of selection text (IDE-EDITOR-R004.1). */
@@ -77,8 +78,8 @@ export interface ContextPublisherDeps {
  */
 export class ContextPublisher {
   private timer: ReturnType<typeof setTimeout> | undefined
-  private last = ''
-  private disposed = false
+  /** The lifecycle as data, moved only by `contextReduce`. */
+  machine: ContextState = CONTEXT_INITIAL
   private readonly deps: ContextPublisherDeps
 
   constructor(deps: ContextPublisherDeps) {
@@ -86,8 +87,14 @@ export class ContextPublisher {
   }
 
   /** Something the context holds changed. The publisher waits 250 ms for more changes. */
+  private apply(event: ContextEvent): boolean {
+    const result = contextReduce(this.machine, event)
+    if (result.ok) this.machine = result.state
+    return result.ok
+  }
+
   notify(): void {
-    if (this.disposed) return
+    if (!this.apply({ type: 'Changed', due: Date.now() + CONTEXT_DEBOUNCE_MS })) return
     if (this.timer !== undefined) clearTimeout(this.timer)
     this.timer = setTimeout(() => void this.flush(), CONTEXT_DEBOUNCE_MS)
   }
@@ -95,10 +102,14 @@ export class ContextPublisher {
   async flush(): Promise<void> {
     if (this.timer !== undefined) clearTimeout(this.timer)
     this.timer = undefined
-    if (this.disposed) return
+    const machine = this.machine
+    if (machine.kind === 'Disposed') return
     const context = buildContext(this.deps.workspace, this.deps.input())
-    if (context.digest === this.last) return
-    this.last = context.digest
+    if (context.digest === machine.last) {
+      this.apply({ type: 'Published', digest: context.digest })
+      return
+    }
+    this.apply({ type: 'Published', digest: context.digest })
     this.deps.emitter.emit('context', { context })
     if (this.deps.source.isDemo) return
     try {
@@ -110,7 +121,7 @@ export class ContextPublisher {
   }
 
   dispose(): void {
-    this.disposed = true
+    this.apply({ type: 'Dispose' })
     if (this.timer !== undefined) clearTimeout(this.timer)
     this.timer = undefined
   }

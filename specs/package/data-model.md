@@ -18,9 +18,28 @@ Governing spec: [spec.md](spec.md). The wire records and their fields are in [co
 
 Arbora owns the closed records (`Workspace`, `FileEntry`, `FileRead`, `FileWriteResult`, `WorkspaceContext`, `DraftChangeset`, `Hunk`, `CheckRun`, `ChannelOpen`, `WorkspaceCapabilities`). `src/source/records.ts` decodes them. The package holds no store of them.
 
+## State machine: mount
+
+Lifecycle: `mount`, row `IDE-PACKAGE-R001`. One reducer `mountReduce` in `src/ide/mount-machine.ts`: the handle that `mountIde` returns. The state carries the workspace id and, when refused, the refusal code and message (what `getState().refusal` shows).
+
+| From | Event | To |
+|---|---|---|
+| Opening | WorkspaceResolved | Resolved |
+| Opening | Refuse | Refused |
+| Opening | Dispose | Disposed |
+| Resolved | WorkbenchStarted | Ready |
+| Resolved | Refuse | Refused |
+| Resolved | Dispose | Disposed |
+| Ready | Dispose | Disposed |
+| Refused | Dispose | Disposed |
+
+Initial: Opening
+Terminal: Disposed
+Refusal: an illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+
 ## State machine: channel
 
-Lifecycle: `channel`, row `IDE-PACKAGE-R002.2`. One transition function in `src/source/channel-machine.ts` takes the state and an event and returns the next state.
+Lifecycle: `channel`, row `IDE-PACKAGE-R002.2`. One reducer `channelReduce` in `src/source/channel-machine.ts` takes the state (a discriminated union: `Resuming` carries the window deadline and the attempt count, `Closed` carries the refusal code or null) and an event and returns the next state or the refusal.
 
 | From | Event | To |
 |---|---|---|
