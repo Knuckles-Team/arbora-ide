@@ -18,10 +18,10 @@ Governing spec: [spec.md](spec.md).
 
 ## Assumptions
 
-- A-1: The pinned public project stays fetchable at its revision. Status: decided D-1. Decision: the lock holds the URL and the 40 character revision, and a failed fetch fails the journey with the fetch error.
+- A-1: The pinned public project stays fetchable at its revision. Status: decided D-1. Decision: the lock holds the URL and the 40 character revision. A failed fetch fails the journey with the fetch error.
 - A-2: A device farm or an emulator can run the phone app in CI. Status: decided D-2. Decision: `e2e/parity/hosts/phone.ts` starts whichever the CI job configures; to verify when the phone host row lands.
 - A-3: The stage labels of the registry order the work. Status: decided D-3. Decision: no row depends on a later stage. A journey step that needs a later-stage row moves to a row of that stage.
-- A-4: The debug step of the Python journey needs the debug adapter channel. Status: decided D-4. Decision: the breakpoint and the step assertions both wait for the debug rows at S4, so no S1 row asserts a breakpoint.
+- A-4: The debug step of the Python journey needs the debug adapter channel. Status: decided D-4. Decision: the breakpoint and the step assertions both wait for the debug rows at S4. No S1 row asserts a breakpoint.
 - A-5: The host starters can run headless. Status: decided D-5. Decision: each starter documents its run mode in `e2e/parity/hosts/types.ts`.
 
 ## Decisions

@@ -19,7 +19,7 @@ The package provides the editor and the embed page. A host consumes both. Overst
 
 ### Embed host object
 
-The page `dist/embed/index.html` reads `window.arboraIdeHost` at load. When the object is absent it waits 2000 ms for the `arbora-ide:host` window event, which carries the same object, and then shows the labelled demo workspace.
+The page `dist/embed/index.html` reads `window.arboraIdeHost` at load. When the object is absent, the page waits 2000 ms for the `arbora-ide:host` window event, which carries the same object. Then it shows the labelled demo workspace.
 
 ```ts
 interface EmbedHost {
@@ -47,11 +47,11 @@ The embed page relays each handle event as a bubbling `CustomEvent` named `arbor
 
 ### Theme
 
-The host sets CSS custom properties `--ide-*` on the container and the attribute `data-theme` (`light`, `dark` or `high-contrast`) on the container or its ancestor. The editor reads them and holds no colour literal outside `src/ide/theme.css`. The token names are listed in `src/ide/theme.css`.
+The host sets CSS custom properties `--ide-*` on the container. It sets the attribute `data-theme` (`light`, `dark` or `high-contrast`) on the container or its ancestor. The editor reads them and holds no colour literal outside `src/ide/theme.css`. The token names are listed in `src/ide/theme.css`.
 
 ### Reserved shortcuts
 
-A reserved chord is written as modifiers joined to a key by hyphens, such as `Mod-k` (`Mod` is Ctrl or Command). The host lists them in `PlatformInfo.reservedShortcuts` or `keymap.reserved`. The editor never stops a reserved chord. Two `Escape` presses within 800 ms blur the editor and fire the bubbling event `arbora-ide:focus-exit` on the container. The host then moves focus to its own control.
+A reserved chord is modifiers joined to a key by hyphens, such as `Mod-k` (`Mod` is Ctrl or Command). The host lists them in `PlatformInfo.reservedShortcuts` or `keymap.reserved`. The editor never stops a reserved chord. Two `Escape` presses within 800 ms blur the editor and fire the bubbling event `arbora-ide:focus-exit` on the container. The host then moves focus to its own control.
 
 ### Shell bridge
 
@@ -85,7 +85,7 @@ A capability whose flag is false or whose member is missing is absent. The shell
 
 ### Handshake
 
-The page compares the major number of `bundleVersion` with `HOST_CONTRACT_MAJOR` of the package. A different major shows `HOST_CONTRACT_UNSUPPORTED`. When `allowedOrigins` is set and `location.origin`, or an entry of `location.ancestorOrigins`, is not in it, the page shows `HOST_ORIGIN_REFUSED`. A refused page mounts no source.
+The `./ide` entry exports `HOST_CONTRACT_MAJOR`, the integer major of the package version, declared in `src/ide/contract.ts`. The page compares the major number of `bundleVersion` with it. A different major shows `HOST_CONTRACT_UNSUPPORTED`. When `allowedOrigins` is set and `location.origin`, or an entry of `location.ancestorOrigins`, is not in it, the page shows `HOST_ORIGIN_REFUSED`. A refused page mounts no source.
 
 ### Vendored embed artifact
 
@@ -93,16 +93,18 @@ The page compares the major number of `bundleVersion` with `HOST_CONTRACT_MAJOR`
 
 ## Refusal codes
 
-- `SHELL_CAPABILITY_ABSENT`: a direct call to a capability the host did not declare.
-- `HOST_CONTRACT_UNSUPPORTED`: the major of `bundleVersion` differs from `HOST_CONTRACT_MAJOR`.
-- `HOST_ORIGIN_REFUSED`: the page loaded from an origin outside `allowedOrigins`.
-- `UNAVAILABLE_OFFLINE`: an offline feature runs without a durable store.
-- `CHANNEL_STATE_ILLEGAL`: a call on a channel in a state that refuses it.
+Meaning, owner and class of each code are in the refusal registry (`SCION-CONNECTOR-CONTROL-R025.10`). This seam carries these codes:
+
+- `SHELL_CAPABILITY_ABSENT`
+- `HOST_CONTRACT_UNSUPPORTED`
+- `HOST_ORIGIN_REFUSED`
+- `UNAVAILABLE_OFFLINE`
+- `CHANNEL_STATE_ILLEGAL`
 
 ## Authoritative types
 
-`EmbedHost`, `PlatformInfo`, `ShellBridge`, `ShellCapability` and `KeymapProfile` in `src/ide/types.ts` and `src/embed/host.ts` of the `@knuckles-team/arbora-ide` package (planned).
+`EmbedHost`, `PlatformInfo`, `ShellBridge`, `ShellCapability` and `KeymapProfile` in `src/ide/types.ts` and `src/embed/host.ts`, and `HOST_CONTRACT_MAJOR` in `src/ide/contract.ts`, of the `@knuckles-team/arbora-ide` package (planned).
 
 ## Test vectors
 
-`tests/fixtures/host/*.json` in the `@knuckles-team/arbora-ide` package holds one host object per case: full bridge, empty bridge, wrong major, foreign origin and reserved chords. The host repositories test their bridge against the same files.
+`tests/fixtures/host/*.json` in the `@knuckles-team/arbora-ide` package holds one host object per case. The cases are full bridge, empty bridge, wrong major, foreign origin and reserved chords. A test reads `HOST_CONTRACT_MAJOR` from the `./ide` build output and compares it with the package version. The host repositories test their bridge against the same files.

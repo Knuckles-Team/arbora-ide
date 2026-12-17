@@ -30,7 +30,7 @@ The journeys run the IDE page against a real workspace host in a container. They
 
 Only the entry of kind `public` names a project that is not ours. A revision must have 40 hex characters, and `spdx` must be permissive.
 
-The harness starts the Arbora door with `e2e/harness/door.ts`, then the workspace host with `e2e/harness/host.ts`, and gives the host the lock entry. The page reaches the host only through the door. The journey calls `workspace.open` with the entry, waits for the `Workspace` record state `Ready`, and drives the IDE page with the browser runner. A journey step is one named assertion. The harness writes a step log with `step`, `result` and `ms`, and no file content.
+The harness starts the Arbora door with `e2e/harness/door.ts`, then the workspace host with `e2e/harness/host.ts`. It gives the host the lock entry. The page reaches the host only through the door. The journey calls `workspace.open` with the entry, waits for the `Workspace` record state `Ready`. It drives the IDE page with the browser runner. A journey step is one named assertion. The harness writes a step log with `step`, `result` and `ms`, and no file content.
 
 A second host at a `remote` location stands in for the build host (`CONN-WORKSPACE-CONNECTOR-HOST-R001.4`).
 

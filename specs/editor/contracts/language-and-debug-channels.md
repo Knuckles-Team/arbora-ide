@@ -11,9 +11,9 @@ Consumer: arbora-ide IDE-EDITOR-R002.3
 
 The editor calls `openChannel('lsp', params)` or `openChannel('dap', params)` on the source. The door admits the channel with `workspace.channel.open` and the scope `workspace:exec`. The params carry `workspace_id` and, for `lsp`, a `language_id`. For `dap` they carry the launch or attach configuration name.
 
-A frame is one protocol message in the framing of the channel (`SCION-CONNECTOR-CONTROL-R945`): a sequence number and the message bytes, up to 1 MiB. The relay does not parse or change the bytes. The editor resumes after a reconnect with `resume(fromSeq)`. The host reports the server capabilities in the first frame after start. The editor hides every feature that the capabilities do not list.
+A frame is one protocol message in the framing of the channel (`SCION-CONNECTOR-CONTROL-R945`). It holds a sequence number and message bytes, up to 1 MiB. The relay does not parse or change the bytes. The editor resumes after a reconnect with `resume(fromSeq)`. The host reports the server capabilities in the first frame after start. The editor hides every feature that the capabilities do not list.
 
-The host restarts a failed server with a backoff from 1 s to 30 s and reports each restart as a channel event. The editor re-sends the open documents after a restart.
+The host restarts a failed server with a backoff from 1 s to 30 s. It reports each restart as a channel event. The editor re-sends the open documents after a restart.
 
 ## Refusal codes
 

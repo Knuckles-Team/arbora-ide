@@ -34,4 +34,4 @@ ide.open('README.md');
 pnpm exec arbora-ide-embed --out vendor/ide     # exit 0 verified, 3 digest mismatch
 ```
 
-Hosts load `vendor/ide/index.html` in a web view and set `window.arboraIdeHost` before the page script runs, or dispatch `arbora-ide:host` within 2000 ms.
+Hosts load `vendor/ide/index.html` in a web view. They set `window.arboraIdeHost` before the page script runs, or dispatch `arbora-ide:host` within 2000 ms.

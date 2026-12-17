@@ -14,9 +14,9 @@ One scripted browser journey per project kind drives the IDE page against a real
 - **Testing**: `e2e/projects/*.browser.ts`, `e2e/parity/hosts.parity.ts` and `tests/proof/lock.test.ts`.
 - **Target Platform**: CI runners with a container runtime; a device farm or an emulator for the phone.
 - **Project Type**: end-to-end test suite inside the package repository.
-- **Performance Goals**: each project journey ends in 900 s or less; a preview reloads within 5000 ms of a save; a diagnostic appears within 10 s.
-- **Constraints**: no credential in any artifact; every fixture pinned by a 40 character revision; the public project has a permissive licence.
-- **Scale/Scope**: five project journeys, one S2 journey for check runs and preview, one parity journey on three hosts, one sandbox journey.
+- **Performance Goals**: each project journey ends in 900 s or less. A preview reloads within 5000 ms of a save. A diagnostic appears within 10 s.
+- **Constraints**: no credential in any artifact. Every fixture pinned by a 40 character revision. The public project has a permissive licence.
+- **Scale/Scope**: five project journeys. Also one S2 journey for check runs and preview, one parity journey on three hosts and one sandbox journey.
 
 ## Constitution Check
 
@@ -44,7 +44,7 @@ tests/proof/lock.test.ts  tests/proof/fixtures/lock-*.json
 
 ## Phase 0: Research
 
-The unknowns and their resolutions are in [research.md](research.md): the stage order of the journey steps, the lock format and the phone harness.
+The unknowns and their resolutions are in [research.md](research.md). They are the stage order of the journey steps, the lock format and the phone harness.
 
 ## Phase 1: Design
 

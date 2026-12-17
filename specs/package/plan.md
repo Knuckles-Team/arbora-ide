@@ -4,17 +4,17 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-One npm package, `@knuckles-team/arbora-ide`, holds the editor, the workspace source contract and an embeddable page, as the city package does for the city. The editor shows and edits. The host injects one transport to Arbora and declares its native capabilities. The package reuses maintained open-source parts behind one adapter module each and writes custom code only for the workbench, the source contract and the shell layer.
+One npm package, `@knuckles-team/arbora-ide`, holds the editor, the workspace source contract and an embeddable page. The city package does the same for the city. The editor shows and edits. The host injects one transport to Arbora and declares its native capabilities. The package reuses maintained open-source parts behind one adapter module each. It writes custom code only for the workbench, the source contract and the shell layer.
 
 ## Technical Context
 
 - **Language/Version**: TypeScript 5 on Node 22 or later for build and test.
-- **Primary Dependencies**: the editor core family and its language-server client, the terminal emulator (`@xterm/xterm`), parser grammars loaded per language, the CRDT (`yjs`), and `zod` 4.6.7. Pins live in `.config/upstream.json`.
+- **Primary Dependencies**: the editor core family and its language-server client, the terminal emulator (`@xterm/xterm`) and parser grammars loaded per language. Also the CRDT (`yjs`) and `zod` 4.6.7. Pins live in `.config/upstream.json`.
 - **Storage**: none in the package. The shell bridge supplies the durable store.
 - **Testing**: `vitest` for unit and contract tests, a browser runner for `e2e/embed.browser.ts`, ESLint and stylelint for the rule rows.
 - **Target Platform**: evergreen browsers, a desktop web view and a phone web view.
 - **Project Type**: single npm package with three entry points.
-- **Performance Goals**: critical bundle 600 KiB gzip, start 1.2 s p95 and key to paint 50 ms p95 on the reference phone, owned by `IDE-EDITOR-R007.2` and measured by its gate.
+- **Performance Goals**: critical bundle 600 KiB gzip. Start 1.2 s p95 and key to paint 50 ms p95 on the reference phone. `IDE-EDITOR-R007.2` owns them and its gate measures them.
 - **Constraints**: no network code in `src/ide/` and `src/source/`; every runtime part permissively licensed; no credential in the page.
 - **Scale/Scope**: 43 page-callable operations, ten closed records, seven channel kinds, seven shell capabilities, 54 refusal codes.
 
@@ -48,12 +48,12 @@ tests/package/  tests/source/  tests/ide/  tests/shell/  tests/embed/  tests/fix
 
 ## Phase 0: Research
 
-The unknowns and their resolutions are in [research.md](research.md): the editor core choice, the extension ecosystem limits, the environment format, the result formats and the phone store rules.
+The unknowns and their resolutions are in [research.md](research.md). They are the editor core choice, the extension ecosystem limits and the environment format. They also cover the result formats and the phone store rules.
 
 ## Phase 1: Design
 
-- **Owner.** `ide-arbora-ide` owns the editor, the source contract and the embed page by the ecosystem boundaries table, row "what a person sees". Served operations and channels belong to Arbora. Files, terminals and language servers belong to the workspace connector.
-- **Cohesion.** The source contract, the refusal table and the channel machine change together with the Arbora operation registry and live in `src/source/`. Theme, focus and shell fallbacks change with the host contract and live in `src/ide/`. The editor features change for UX reasons and live in the editor family.
+- **Owner.** `ide-arbora-ide` owns the editor, the source contract and the embed page. The ecosystem boundaries table says so in the row "what a person sees". Served operations and channels belong to Arbora. Files, terminals and language servers belong to the workspace connector.
+- **Cohesion.** The source contract, the refusal table and the channel machine change together with the Arbora operation registry. They live in `src/source/`. Theme, focus and shell fallbacks change with the host contract and live in `src/ide/`. The editor features change for UX reasons and live in the editor family.
 - **Dependency direction.** `src/embed/` imports `src/ide/` and `src/source/`. `src/ide/` imports `src/source/` types. `src/source/` imports only `zod`. No import points back. Parts are imported only by `src/ide/adapters/`.
 - **Interface depth.** `WorkspaceSource` hides 43 operations behind one typed object, with call sites `src/ide/workbench/workbench.ts` and `src/embed/main.ts`. `ShellBridge` hides seven capabilities behind `shell.use`, with call sites `src/ide/shell.ts` and `src/embed/main.ts`. `Channel` hides the resume logic, with call sites `src/source/source.ts` and `src/ide/workbench/workbench.ts`.
 - **Special cases.** The demo source and the live source share one interface, so no branch tests for "demo". A missing shell capability uses the same fallback path as an absent flag.
@@ -62,7 +62,7 @@ The unknowns and their resolutions are in [research.md](research.md): the editor
 
 ## Phase 2: Task approach
 
-Tasks follow the rows, producer first: the manifest and lint, then the source contract, then the shell and theme, then the mount and the embed page, then the S2 rows.
+Tasks follow the rows, producer first. The order is the manifest and lint, then the source contract. The shell and theme, the mount and the embed page, and the S2 rows follow.
 
 ## Complexity Tracking
 

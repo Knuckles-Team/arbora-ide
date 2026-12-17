@@ -14,15 +14,15 @@ The editor is the part of `@knuckles-team/arbora-ide` that a person sees and tou
 - **Testing**: vitest for `tests/ide/` and `tests/perf/`; a scripted browser runner for `e2e/*.browser.ts`
 - **Target Platform**: browsers, a desktop web view and a phone web view (three hosts)
 - **Project Type**: library inside one npm package with an embed page
-- **Performance Goals**: first keystroke 1.2 s p95 warm; key to paint 16 ms p95 desktop and 50 ms p95 phone; critical bundle 600 KiB gzip
-- **Constraints**: no network code in `src/ide/` and `src/source/`; no extension code in a page; no secret in a message, log or store
+- **Performance Goals**: first keystroke 1.2 s p95 warm. Key to paint 16 ms p95 desktop and 50 ms p95 phone. Critical bundle 600 KiB gzip
+- **Constraints**: no network code in `src/ide/` and `src/source/`. No extension code in a page. No secret in a message, log or store
 - **Scale/Scope**: 100000-file trees; open files up to 100 MiB; 5000 problems; drafts up to 200 files
 
 ## Constitution Check
 
 - R-I The editor shows; the host connects: pass. Every read, write and stream uses `WorkspaceSource`; the lint rule of `IDE-PACKAGE-R001.3` enforces it.
 - R-II One editor for every interface: pass. Touch, key row and voice are shell capabilities with declared fallbacks (`IDE-EDITOR-R005.2`, `IDE-EDITOR-R005.5`).
-- R-III Reuse the open protocols and parts: pass. Language servers use the language server protocol; debugging uses the debug adapter protocol; each part sits behind one adapter in `src/ide/adapters/`.
+- R-III Reuse the open protocols and parts: pass. Language servers use the language server protocol. Debugging uses the debug adapter protocol. Each part sits behind one adapter in `src/ide/adapters/`.
 - R-IV The editor never decides and never holds a secret: pass. Secret-looking paths stay out of context, offline store and review text (`IDE-EDITOR-R004.1`, `IDE-EDITOR-R006.1`, `IDE-EDITOR-R003.1`).
 - R-V Agents propose, people accept: pass. `IDE-EDITOR-R003.3` binds `tests/ide/review.test.ts::no_agent_write_path`.
 - R-VI Every lifecycle is an explicit machine: pass. Buffer, hunk and offline machines are in [data-model.md](data-model.md); the debug state is a fourth, internal machine.
@@ -47,10 +47,10 @@ The unknowns and their resolutions are in [research.md](research.md).
 
 ## Phase 1: Design
 
-- **Owner.** `arbora-ide` owns every row. The door, the engine and the workspace host own the operations and channels the editor calls; each seam has a file in `contracts/`.
+- **Owner.** `arbora-ide` owns every row. The door, the engine and the workspace host own the operations and channels the editor calls. Each seam has a file in `contracts/`.
 - **Cohesion.** Buffer, language and review views change with the editor and live beside it. The transport, the schemas and the shell bridge change with the host contract and stay in `src/source/` and `IDE-PACKAGE`.
 - **Dependency direction.** `src/ide/` imports `src/source/` types and the adapters. `src/source/` never imports `src/ide/`. Adapters import upstream parts and nothing of ours.
-- **Interface depth.** The public surface is `mountIde` and the `IdeHandle`. New abstractions: the `FileStore` provider with the call-site files `src/ide/providers/host.ts` and `src/ide/providers/device.ts` (both planned), and the viewer registry with the call-site files `src/ide/viewers/media.ts` and `src/ide/viewers/hex.ts` (both planned).
+- **Interface depth.** The public surface is `mountIde` and the `IdeHandle`. New abstractions: the `FileStore` provider with the call-site files `src/ide/providers/host.ts` and `src/ide/providers/device.ts` (both planned). The viewer registry with the call-site files `src/ide/viewers/media.ts` and `src/ide/viewers/hex.ts` (both planned).
 - **Special cases.** A secret-looking path takes one rule list in `src/ide/context/secret-paths.ts` for context, offline store and review. Binary and large files take the one viewer registry and the one virtual buffer, not per-feature branches.
 - **State.** Buffer, hunk and offline are explicit machines with one transition function each and a test per edge. Debug state is a fourth machine.
 - **Environment.** The reference devices, the limits and the key row defaults are configuration files in `e2e/` and `src/ide/config/`, not code branches.
@@ -66,7 +66,7 @@ none
 ## Build contract
 
 - `npm run test -- tests/ide` runs the unit and machine tests.
-- `npm run test -- tests/perf/budgets.test.ts` fails above each limit. The limits are a bundle of 600 KiB gzip, open memory of 64 MiB per file and a grammar chunk of 60 KiB gzip. Find may take 100 ms, completion 150 ms and the palette 100 ms.
+- `npm run test -- tests/perf/budgets.test.ts` fails above each limit. The limits are: bundle 600 KiB gzip, open memory 64 MiB per file, grammar chunk 60 KiB gzip. Find may take 100 ms, completion 150 ms and the palette 100 ms.
 - `npm run e2e -- e2e/perf.browser.ts` fails above each limit. Warm start may take 1.2 s p95. Key to paint may take 16 ms p95 on desktop and 50 ms p95 on a phone. The first tree page may take 300 ms.
 - `npm run e2e -- e2e/a11y.browser.ts e2e/compact.browser.ts e2e/editor-journey.browser.ts` runs the browser gates.
 - `PIPELINES_READINESS_BLOCKING=1 pipelines-hook spec` checks the family.
@@ -80,5 +80,5 @@ none
 - Draft changesets and accept: `MEDULLA-SCM-R020.2` and `ARBORA-OPS-R995.1` provide; `IDE-EDITOR-R003.1`, `R003.2`, `R003.4` and `R006.2` consume. Contract: [changeset-review.md](contracts/changeset-review.md).
 - Context publishing: `ARBORA-OPS-R995.5` provides; `IDE-EDITOR-R004.1` consumes. Contract: [context-publishing.md](contracts/context-publishing.md).
 - Language server and debug channels: `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2` and `R003.1` provide; `IDE-EDITOR-R002.1` and `R002.3` consume. Contract: [language-and-debug-channels.md](contracts/language-and-debug-channels.md).
-- Files, watch and checks: `CONN-WORKSPACE-CONNECTOR-HOST-R002.1`, `R002.2`, `R002.4`, `R003.1`, `R004.2`, `R008.1` and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3` provide; `IDE-EDITOR-R001.1`, `R001.6`, `R002.2`, `R002.4` and `R007.3` consume. Contract: [files-watch-and-checks.md](contracts/files-watch-and-checks.md).
+- Files, watch and checks: `CONN-WORKSPACE-CONNECTOR-HOST-R002.1`, `R002.2`, `R002.4`, `R003.1`, `R004.2`, `R008.1` and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3` provide. `IDE-EDITOR-R001.1`, `R001.6`, `R002.2`, `R002.4` and `R007.3` consume. Contract: [files-watch-and-checks.md](contracts/files-watch-and-checks.md).
 - Presence and co-editing channels: `CONN-WORKSPACE-CONNECTOR-HOST-R007.1` and `R007.2` provide; `IDE-EDITOR-R008.1` and `R008.2` consume. Contract: [collab-channels.md](contracts/collab-channels.md).

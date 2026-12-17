@@ -12,7 +12,7 @@ References: [Arbora IDE package](../package/spec.md)
 
 ## Outcome
 
-The IDE builds and tests real projects of five kinds, in the browser, the desktop web view and the phone app, against a real workspace host in a container. A project that the IDE cannot build and test is a defect of the IDE, not of the project. The journeys are the acceptance of the whole program.
+The IDE builds and tests real projects of five kinds. It does so in the browser, the desktop web view and the phone app. The host is a real workspace host in a container. A project that the IDE cannot build and test is a defect of the IDE, not of the project. The journeys are the acceptance of the whole program.
 
 ## Why a new spec
 
@@ -21,13 +21,13 @@ No spec owns end-to-end proof of the IDE across project kinds. The search ran in
 - `git grep -n -i "projects.lock\|IDE-PROOF" -- specs` in this repository, and in the Overstory, Axil, Understory and Arbora checkouts, found nothing.
 - Each host repository proves its own shell with its own acceptance row (`OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7`, `UNDERSTORY-SURFACES-R020.10`). None proves the same journey across hosts or across project kinds.
 
-The proof reuses the harness shape of the city package browser tests (`e2e/*.browser.ts`) and adds a workspace host in a container.
+The proof reuses the harness shape of the city package browser tests (`e2e/*.browser.ts`). It adds a workspace host in a container.
 
 ## User Scenarios & Testing
 
 ### User Story 1 - A maintainer proves each project kind builds in the IDE (Priority: P1)
 
-A maintainer runs the journey for a game, a Rust crate, a Python connector, a web interface and one public project. Each journey installs, builds, shows problems and runs tests through the IDE.
+A maintainer runs the journey for five project kinds. They are a game, a Rust crate, a Python connector, a web interface and one public project. Each journey installs, builds, shows problems and runs tests through the IDE.
 
 **Acceptance Scenarios**:
 
@@ -54,7 +54,7 @@ An anonymous visitor opens the same page and reads the labelled demo workspace. 
 
 ### Edge Cases
 
-- The pinned public project disappears upstream. The lock names a revision, the journey fails with the fetch error, and the lock entry is replaced in a reviewed change.
+- The pinned public project disappears upstream. The lock names a revision, the journey fails with the fetch error. The lock entry is replaced in a reviewed change.
 - A journey leaks a credential into a screenshot or a transcript. The credential-shape scan fails the run.
 - A host lacks a shell capability. The parity run checks the fallback and does not skip the step.
 - The build host is unreachable. The journey reports `WORKSPACE_LOCATION_UNREACHABLE` and fails.

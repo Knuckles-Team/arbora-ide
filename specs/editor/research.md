@@ -40,7 +40,7 @@ Sources, by number: 1 https://codemirror.net/ , 2 https://github.com/microsoft/m
 
 ## Gap sweep
 
-- crud: IDE-EDITOR-R001.1 (create and delete go through the file tree commands of IDE-EDITOR-R001.6; save and rename use the same source)
+- crud: IDE-EDITOR-R001.1 (create and delete go through the file tree commands of IDE-EDITOR-R001.6. Save and rename use the same source)
 - consumers: IDE-EDITOR-R009 (the three host interfaces call `mountIde`; the contracts list the provider rows)
 - config: IDE-EDITOR-R001.5 (keymap profiles), IDE-EDITOR-R005.2 (key row layout) and IDE-EDITOR-R006.1 (the store cap of 200 MiB)
 - docs: IDE-EDITOR-R010 (quickstart.md names the commands; the package README is a row of IDE-PACKAGE)
@@ -55,7 +55,7 @@ Sources, by number: 1 https://codemirror.net/ , 2 https://github.com/microsoft/m
 - same-repo: none found. The stage tags follow the dependency direction S1 to S4. No row of an earlier stage depends on a later row.
 - cross-repo-index: C-1 `IDE-PACKAGE-R001.2` listed the handle events without a request field. Resolution: decided D-7. The package row now holds the field. Row names are not duplicated: `pipelines-hook spec-id-index` is not reachable from this checkout, so the check used `grep` over the sibling worktrees.
 - constitution: none found. Article R-VIII holds because no row swaps in the demo source on a failed read.
-- ecosystem-boundaries: none found. The editor owns no operation, no channel server, no changeset logic and no process; each seam sits in a contract file.
+- ecosystem-boundaries: none found. The editor owns no operation, no channel server, no changeset logic and no process. Each seam sits in a contract file.
 
 ## Alternatives
 
@@ -85,4 +85,4 @@ Sources, by number: 1 https://codemirror.net/ , 2 https://github.com/microsoft/m
 - R-12: The agent answer to a request had no stated path to the review view. Closed by: IDE-EDITOR-R004.2 (host dispatches `review.open`) and IDE-EDITOR-R003.5.
 - R-13: The hardware keyboard report had no source. Closed by: IDE-EDITOR-R005.3 (`platform.update`). Open: understory has no row that sends it.
 - R-14: Offline start had no input source and `OFFLINE_CONFLICT` had no emitter. Closed by: IDE-EDITOR-R006.1 (`connection.update`) and IDE-EDITOR-R006.2.
-- R-15: Contract shapes differed from the package records (hunk fields, author kind `agent_run`, context fields, collab scope). Closed by: the five editor contract files.
+- R-15: Contract shapes differed from the package records (hunk fields, author kind `agent_run`, context fields, collab scope). Closed by: IDE-EDITOR-R004.2 (the five editor contract files hold the shapes).

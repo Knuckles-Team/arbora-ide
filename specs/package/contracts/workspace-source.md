@@ -3,6 +3,7 @@
 Provider: arbora ARBORA-OPS-R995.1
 Provider: arbora ARBORA-OPS-R995.2
 Provider: arbora ARBORA-OPS-R995.4
+Provider: scion-sdk SCION-CONNECTOR-CONTROL-R025.10
 Consumer: arbora-ide IDE-PACKAGE-R002.1
 Consumer: arbora-ide IDE-PACKAGE-R002.2
 Consumer: arbora-ide IDE-PACKAGE-R002.4
@@ -62,7 +63,7 @@ The file and workspace fields follow the workspace host data model, which Arbora
 
 ### Channels
 
-The channel endpoint is `GET /api/v1/workspaces/{id}/channel/{kind}`, upgraded to a WebSocket after `workspace.channel.open` admits the call. That call returns a `ChannelOpen` with a one-use `channel_id` ticket valid for 30 s. The upgrade presents the ticket and no credential, and each reconnect calls `workspace.channel.open` again with the `session_id` and the last `seq` it received, and gets a new ticket. A channel of kind `terminal`, `lsp`, `dap` or `task` is secret-bearing, and no layer logs its frames. The transport owns the socket. The page sees a `ChannelHandle`:
+The channel endpoint is `GET /api/v1/workspaces/{id}/channel/{kind}`, upgraded to a WebSocket after `workspace.channel.open` admits the call. That call returns a `ChannelOpen` with a one-use `channel_id` ticket valid for 30 s. The upgrade presents the ticket and no credential. Each reconnect calls `workspace.channel.open` again with the `session_id` and the last `seq` it received, and gets a new ticket. A channel of kind `terminal`, `lsp`, `dap` or `task` is secret-bearing, and no layer logs its frames. The transport owns the socket. The page sees a `ChannelHandle`:
 
 ```ts
 interface ChannelHandle {
@@ -75,23 +76,13 @@ interface ChannelHandle {
 }
 ```
 
-The package wraps the handle in a `Channel` with `send`, `onMessage`, `resume(fromSeq)` and `close`, and the states Connecting, Open, Resuming and Closed (`data-model.md`). Frames have a `seq` that starts at 1 and rises by 1. The server sends a heartbeat every 15 s. A frame above `max_message_bytes` is refused. The server closes a channel within 5 s of a revocation.
+The package wraps the handle in a `Channel` with `send`, `onMessage`, `resume(fromSeq)` and `close`. The states Connecting, Open, Resuming and Closed (`data-model.md`). Frames have a `seq` that starts at 1 and rises by 1. The server sends a heartbeat every 15 s. The source refuses a frame above `max_message_bytes`. The server closes a channel within 5 s of a revocation.
 
 ## Refusal codes
 
-The taxonomy has these codes for the workspace seam. Each maps to one worded state in the package.
+The refusal registry of `SCION-CONNECTOR-CONTROL-R025.10` is the only list of refusal codes, with their owner, meaning and class. The package lists none of them. It maps every registry code to one worded state, and the package owns the entries whose owner is `arbora-ide`.
 
-- Workspace: `WORKSPACE_NOT_FOUND` (also another tenant's workspace), `WORKSPACE_FORBIDDEN`, `WORKSPACE_ANONYMOUS_REFUSED`, `WORKSPACE_TRUST_REQUIRED`, `WORKSPACE_STATE_ILLEGAL`, `WORKSPACE_LOCATION_UNREACHABLE`, `ENVIRONMENT_UNRESOLVED`.
-- Files and search: `PATH_ESCAPE`, `FILE_NOT_FOUND`, `FILE_CONFLICT`, `FILE_TOO_LARGE`, `WATCH_OVERFLOW`, `SEARCH_LIMIT`, `PATH_READ_DENIED`, `PATH_WRITE_DENIED`, `SOURCE_CONFLICT`, `REVISION_NOT_ON_CHAIN`.
-- Processes: `TERMINAL_LIMIT`, `TERMINAL_FRAME_INVALID`, `TASK_LIMIT`, `PORT_LIMIT`, `CHECK_RESULT_INVALID`, `TERMINAL_ELEVATION_REQUIRED`, `TOOL_NOT_ADMITTED`, `PACK_NOT_ADMITTED`, `PACK_DIGEST_MISMATCH`, `PORT_NOT_FORWARDED`, `PREVIEW_ORIGIN_REFUSED`, `SECRET_REFERENCE_UNRESOLVED`.
-- Channels: `CHANNEL_KIND_UNKNOWN`, `CHANNEL_LIMIT`, `CHANNEL_STATE_ILLEGAL`, `CHANNEL_RESUME_EXPIRED`, `CHANNEL_MESSAGE_TOO_LARGE`, `CHANNEL_BACKPRESSURE`.
-- Review and version control: `HUNK_STALE`, `DRAFT_NOT_FOUND`, `DRAFT_STATE_ILLEGAL`, `VCS_GATES_FAILED`, `PATH_NOT_REVIEWED`.
-- Context and offline: `CONTEXT_WITHHELD`, `CONTEXT_TOO_LARGE`, `OFFLINE_CONFLICT`, `UNAVAILABLE_OFFLINE`.
-- Host: `CAPABILITY_ABSENT`, `SHELL_CAPABILITY_ABSENT`, `HOST_ORIGIN_REFUSED`, `SURFACE_ORIGIN_REFUSED`, `CLIENT_UNAVAILABLE`.
-- Package local: `RECORD_INVALID` (a response failed its record schema) and `HOST_CONTRACT_UNSUPPORTED`.
-- Invoke codes of the door that reach the page: `SCOPE_REQUIRED`, `CONFIRMATION_REQUIRED`, and `OP_NOT_ALLOWED` from a host allow list.
-
-A code outside this list maps to one fallback state that shows the code. Transport mapping: `REFUSED` carries the code in `detail.code`; `UNAVAILABLE` maps to `CLIENT_UNAVAILABLE`; `TIMEOUT` is a retryable state.
+Transport mapping: `REFUSED` carries the code in `detail.code`; `UNAVAILABLE` maps to `CLIENT_UNAVAILABLE`; `TIMEOUT` is a retryable state. A code outside the registry maps to one fallback state that shows the code.
 
 ## Authoritative types
 
@@ -100,4 +91,4 @@ A code outside this list maps to one fallback state that shows the code. Transpo
 
 ## Test vectors
 
-`tests/fixtures/arbora/*.json` in the `@knuckles-team/arbora-ide` package holds one request and response per operation, one fixture per record, the `operations.json` with the registry digest, and the channel frame scripts (drop, resume, expiry). The Arbora producer tests run the same files.
+`tests/fixtures/arbora/*.json` in the `@knuckles-team/arbora-ide` package holds one request and response per operation and one fixture per record. It also holds the `operations.json` with the registry digest. The channel frame scripts (drop, resume, expiry). The Arbora producer tests run the same files.

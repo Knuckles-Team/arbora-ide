@@ -15,7 +15,7 @@ The editor holds client state only. It reads and writes the closed records of `I
 | `KeyRowLayout` | `schema_version`, `keys` (at most 24) | shell durable store |
 | `DebugState` | `state` (Idle, Starting, Running, Stopped, Ended), `session_id` | memory per session |
 
-Relations: one `BufferState` per open path; one `HunkView` per `Hunk` of a `DraftChangeset`; one `OfflineRecord` and one `LayoutRecord` per workspace. The `DebugState` machine has an edge test for each of its edges and no lifecycle tag, because it is internal to `IDE-EDITOR-R002.3`.
+Relations: one `BufferState` per open path; one `HunkView` per `Hunk` of a `DraftChangeset`; one `OfflineRecord` and one `LayoutRecord` per workspace. The `DebugState` machine has an edge test for each edge. It has no lifecycle tag, because it is internal to `IDE-EDITOR-R002.3`.
 
 Secret-bearing fields: none of these records holds a token or secret content. `OfflineRecord.edits` omits the text of secret-looking paths and keeps the path only.
 

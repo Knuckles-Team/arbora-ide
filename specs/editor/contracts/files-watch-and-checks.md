@@ -45,4 +45,4 @@ The editor opens one `watch` channel per open directory and closes it on collaps
 
 ## Test vectors
 
-`tests/ide/vectors/files.json` and `tests/ide/vectors/watch.jsonl` (planned) hold a paged listing, a conflict write, an oversize read, a watch overflow and a check run list. The host conformance tests of the provider rows and the editor tests of the consumer rows read the same files.
+`tests/ide/vectors/files.json` and `tests/ide/vectors/watch.jsonl` (planned) hold a paged listing, a conflict write and an oversize read. They also hold a watch overflow and a check run list. The host conformance tests of the provider rows and the editor tests of the consumer rows read the same files.

@@ -4,13 +4,13 @@ The shortest served proof mounts the editor against a workspace host in a contai
 
 ## Scenario
 
-1. Start the workspace host fixture with one tenant, one principal and a checked-out sample project (the container fixture of the proof family).
+1. Start the workspace host fixture. It holds one tenant, one principal and a checked-out sample project (the container fixture of the proof family).
 2. Open the embed page in a real browser. The page boots through `IDE-PACKAGE-R001.4` and calls `mountIde`.
 3. Open a source file, type a change and save. Check that the host file holds the change and the buffer returns to Clean.
 4. Change the same file on the host, then save again. Check that the editor shows FILE_CONFLICT and opens the merge view.
 5. Introduce a type error. Check that the Problems panel lists it and a click opens its position.
 6. Propose a draft with three hunks from the agent side. Accept one hunk. Check one changeset, two hunks still Proposed, and no change to the buffer before the accept.
-7. Go offline, edit, return online, and check that the edits become a draft and an overlap opens the conflict view (stage S3).
+7. Go offline, edit, then return online. Check that the edits become a draft and that an overlap opens the conflict view (stage S3).
 
 ## Commands
 

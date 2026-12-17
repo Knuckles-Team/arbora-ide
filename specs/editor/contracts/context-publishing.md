@@ -23,7 +23,7 @@ The editor calls `workspace.context.set` with one `WorkspaceContext` record, at 
 | `task_status` | list of task states | 20 entries at most |
 | `digest` | text | SHA-256 of the other fields; the agent request carries it |
 
-The whole record stays at 16 KiB or less. The door stores the record for 60 s and answers `workspace.context.get` to the person and to agents with the same rights.
+The whole record stays at 16 KiB or less. The door stores the record for 60 s. It answers `workspace.context.get` to the person and to agents with the same rights.
 
 ## Refusal codes
 

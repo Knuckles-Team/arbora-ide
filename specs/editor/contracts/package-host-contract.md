@@ -1,6 +1,6 @@
 # Seam: package contract
 
-The editor and the package contract live in one npm package but in two spec families. The editor consumes the transport, the closed records, the channel object, the shell bridge and the host embedding rules that `IDE-PACKAGE` provides.
+The editor and the package contract live in one npm package but in two spec families. The editor consumes the transport, the closed records and the channel object. It also consumes the shell bridge and the host embedding rules that `IDE-PACKAGE` provides.
 
 Provider: arbora-ide IDE-PACKAGE-R001.1
 Provider: arbora-ide IDE-PACKAGE-R001.2

@@ -79,7 +79,7 @@ Several people see each other's cursors and edit one buffer. An agent never join
 
 ## Success Criteria
 
-- **SC-001**: Warm start to first keystroke takes 1.2 s p95 or less, and key to paint takes 16 ms p95 or less on desktop. Rows: `IDE-EDITOR-R007.2`.
+- **SC-001**: Warm start to first keystroke takes 1.2 s p95 or less. Key to paint takes 16 ms p95 or less on desktop. Rows: `IDE-EDITOR-R007.2`.
 - **SC-002**: The critical bundle measures 600 KiB gzip or less, and one open file uses 64 MiB or less. Rows: `IDE-EDITOR-R007.2`, `IDE-EDITOR-R007.3`.
 - **SC-003**: No test finds a path that writes proposal text into a buffer without an accept. Rows: `IDE-EDITOR-R003.3`.
 - **SC-004**: The automated accessibility check reports no WCAG 2.2 AA violation. Rows: `IDE-EDITOR-R007.1`.
@@ -88,7 +88,7 @@ Several people see each other's cursors and edit one buffer. An agent never join
 
 ## Assumptions
 
-- The package contract rows of `IDE-PACKAGE` provide the transport, the channel object and the shell bridge that these rows use.
+- The package contract rows of `IDE-PACKAGE` provide the transport and the channel object. They also provide the shell bridge that these rows use.
 - The door, the engine and the workspace host provide the operations and channels that the contracts list.
 - The reference laptop and the reference phone are listed in `e2e/reference-devices.json` (planned).
 
