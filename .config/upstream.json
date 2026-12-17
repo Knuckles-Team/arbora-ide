@@ -9,6 +9,46 @@
   ],
   "projects": [
     {
+      "id": "codemirror-commands",
+      "name": "CodeMirror commands",
+      "url": "https://github.com/codemirror/commands",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.11.2",
+      "notice": "CodeMirror commands"
+    },
+    {
+      "id": "codemirror-language",
+      "name": "CodeMirror language support",
+      "url": "https://github.com/codemirror/language",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.13.1",
+      "notice": "CodeMirror language support"
+    },
+    {
+      "id": "codemirror-lsp-client",
+      "name": "CodeMirror language-server client",
+      "url": "https://github.com/codemirror/lsp-client",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.3.2",
+      "notice": "CodeMirror language-server client"
+    },
+    {
+      "id": "codemirror-search",
+      "name": "CodeMirror search",
+      "url": "https://github.com/codemirror/search",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.7.3",
+      "notice": "CodeMirror search"
+    },
+    {
       "id": "codemirror-state",
       "name": "CodeMirror state",
       "url": "https://github.com/codemirror/state",
@@ -27,16 +67,6 @@
       "spdx": "MIT",
       "pin": "6.44.3",
       "notice": "CodeMirror view"
-    },
-    {
-      "id": "codemirror-lsp-client",
-      "name": "CodeMirror language-server client",
-      "url": "https://github.com/codemirror/lsp-client",
-      "tier": "runtime",
-      "kind": "runtime",
-      "spdx": "MIT",
-      "pin": "6.3.2",
-      "notice": "CodeMirror language-server client"
     },
     {
       "id": "xterm",

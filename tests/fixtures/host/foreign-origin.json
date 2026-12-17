@@ -1,0 +1,9 @@
+{
+  "bundleVersion": "0.1.0",
+  "platform": {
+    "kind": "desktop",
+    "allowedOrigins": [
+      "https://host.example"
+    ]
+  }
+}

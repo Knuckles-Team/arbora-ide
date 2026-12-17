@@ -31,8 +31,9 @@ export default defineConfig({
       cssFileName: 'ide/ide',
     },
     rollupOptions: {
-      // The library build keeps zod external; the host resolves it (IDE-PACKAGE-R001.1).
-      external: [/^zod(\/.*)?$/, /^node:/],
+      // The library build keeps every runtime dependency external; the host resolves them. npm leaves a nested
+      // node_modules folder out of a package, so a bundled part under dist would not ship (IDE-PACKAGE-R001.1).
+      external: [/^zod(\/.*)?$/, /^@codemirror\//, /^@xterm\//, /^yjs(\/.*)?$/, /^node:/],
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',

@@ -5,3 +5,5 @@ build/
 specs/*/status.json
 .venv/
 __pycache__/
+test-results/
+playwright-report/

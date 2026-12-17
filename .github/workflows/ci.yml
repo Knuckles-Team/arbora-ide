@@ -1,8 +1,7 @@
 name: CI
 
 # One workflow runs every repository gate (IDE-PACKAGE-R001.1): the shared npm lane of pipelines runs
-# the package gates. The gate commands are added with the first code stage (IDE-PACKAGE-R001.1, stage S1);
-# until then the lane installs the locked dependencies and runs no gate command.
+# the four package gates, and the browser job runs the embed page proof (IDE-PACKAGE-R001.4).
 on:
   pull_request:
     branches: [main]
@@ -21,15 +20,34 @@ jobs:
     with:
       node-version: '22'
       package-manager: pnpm
+      typecheck: pnpm run typecheck
+      lint: pnpm run lint
+      test: pnpm run test
+      build: pnpm run build
       publish: false
     secrets: inherit
+
+  # The embed page runs in a real browser: demo after 2000 ms without a host, live with an injected transport.
+  embed-browser:
+    name: embed-browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test e2e/embed.browser.ts
 
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
   ci-required:
     name: CI required
     if: always()
-    needs: [npm]
+    needs: [npm, embed-browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

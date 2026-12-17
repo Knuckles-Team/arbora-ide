@@ -1,0 +1,10 @@
+{
+  "bundleVersion": "0.1.0",
+  "platform": {
+    "kind": "web",
+    "reservedShortcuts": [
+      "Mod-k",
+      "Mod-p"
+    ]
+  }
+}

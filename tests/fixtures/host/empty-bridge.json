@@ -1,0 +1,17 @@
+{
+  "bundleVersion": "0.1.0",
+  "platform": {
+    "kind": "web"
+  },
+  "shell": {
+    "capabilities": {
+      "keyRow": false,
+      "durableStore": false,
+      "biometric": false,
+      "voice": false,
+      "share": false,
+      "filePicker": false,
+      "clipboard": false
+    }
+  }
+}

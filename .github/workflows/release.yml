@@ -3,7 +3,6 @@ name: Release
 # A pushed v* tag publishes the package through the shared npm lane (IDE-PACKAGE-R001.1). The lane runs
 # every gate first, so a tag on a red commit publishes nothing. The token publishes the first release only;
 # every later release publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
-# The gate commands are added with the first code stage (IDE-PACKAGE-R001.1, stage S1).
 on:
   push:
     tags: ['v*']
@@ -20,6 +19,11 @@ jobs:
     with:
       node-version: '22'
       package-manager: pnpm
+      typecheck: pnpm run typecheck
+      lint: pnpm run lint
+      test: pnpm run test
+      build: pnpm run build
+      pre-publish: node scripts/build-data.mjs
       publish: true
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
