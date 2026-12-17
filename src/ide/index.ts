@@ -1,4 +1,5 @@
 import './theme.css'
+import { observeTheme, schemeOf } from './theme'
 import './ide.css'
 import { RefusalError, describeRefusal, mapRefusal, refusalState, type Workspace } from '../source'
 import type { IdeAction } from './actions'
@@ -50,7 +51,12 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   let workspace: Workspace | null = null
   let refusal: IdeSnapshot['refusal'] = null
   const layout: 'wide' | 'compact' = options.layout === 'compact' ? 'compact' : 'wide'
-  let theme = 'light'
+  let theme: string = schemeOf(container.getAttribute('data-theme'))
+  // The host may also change the scheme by setting data-theme on the container.
+  const stopTheme = observeTheme(container, (scheme) => {
+    theme = scheme
+    workbench?.setTheme(theme)
+  })
   let workbench: Workbench | null = null
   let store: BufferStore | null = null
   let terminals: TerminalPanel | null = null
@@ -182,6 +188,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
     dispose() {
       if (disposed) return
       disposed = true
+      stopTheme()
       context?.dispose()
       workbench?.dispose()
       terminals?.dispose()

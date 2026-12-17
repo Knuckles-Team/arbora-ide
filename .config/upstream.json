@@ -69,6 +69,16 @@
       "notice": "CodeMirror view"
     },
     {
+      "id": "stylelint",
+      "name": "Stylelint",
+      "url": "https://github.com/stylelint/stylelint",
+      "tier": "tool",
+      "kind": "tool",
+      "spdx": "MIT",
+      "pin": "18.2.0",
+      "notice": "Stylelint"
+    },
+    {
       "id": "xterm",
       "name": "xterm.js",
       "url": "https://github.com/xtermjs/xterm.js",

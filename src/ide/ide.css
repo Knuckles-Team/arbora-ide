@@ -14,7 +14,8 @@
 }
 .ide[data-layout='compact'] {
   grid-template-columns: 1fr;
-  grid-template-areas: 'main' 'status';
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas: 'main' 'keys' 'status';
 }
 .ide[data-layout='compact'] .ide-side,
 .ide[data-layout='compact'] .ide-splitter-tree {
@@ -220,4 +221,33 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+.ide-keyrow {
+  display: none;
+}
+
+.ide[data-layout='compact'] .ide-keyrow {
+  grid-area: keys;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ide-panel-bg);
+  border-top: 1px solid var(--ide-border);
+}
+
+.ide-keyrow button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.ide-notices:empty {
+  display: none;
+}
+
+.ide-notice {
+  margin: 0;
+  padding: 2px 8px;
+  background: var(--ide-panel-bg);
+  border-bottom: 1px solid var(--ide-border);
 }

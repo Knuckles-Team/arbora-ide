@@ -8,6 +8,9 @@ import type { ShellRuntime } from '../shell'
 import type { TerminalPanel } from '../terminal/panel'
 import type { ConnectionState, IdeSnapshot, KeymapProfile, PlatformInfo } from '../types'
 import type { ConfirmBroker } from './confirm'
+import { KEY_ROW_KEYS, keyLabel } from '../fallbacks'
+import { watchFocusExit } from '../focus'
+import { chordOf, isReserved, mergeReserved } from '../keys'
 import { FileTree } from './file-tree'
 import { DEFAULT_SIZES, loadLayout, saveLayout, type LayoutRecord } from './layout'
 import { createMergeView } from './merge-view'
@@ -36,16 +39,6 @@ interface Open {
   host: HTMLElement
   merge: HTMLElement | null
   offs: (() => void)[]
-}
-
-/** The chord of a key event in the host's notation: modifiers joined to the key by hyphens, `Mod` is Ctrl or Command. */
-export function chordOf(e: KeyboardEvent): string {
-  const parts: string[] = []
-  if (e.ctrlKey || e.metaKey) parts.push('Mod')
-  if (e.altKey) parts.push('Alt')
-  if (e.shiftKey) parts.push('Shift')
-  parts.push(e.key.length === 1 ? e.key.toLowerCase() : e.key)
-  return parts.join('-')
 }
 
 /**
@@ -114,7 +107,10 @@ export class Workbench {
     this.panelHost.append(deps.terminals.element)
     const main = document.createElement('main')
     main.className = 'ide-main'
-    main.append(this.tabs, this.banner, this.editors, splitterY, this.panelHost)
+    this.notices = document.createElement('div')
+    this.notices.className = 'ide-notices'
+    this.notices.setAttribute('role', 'status')
+    main.append(this.tabs, this.banner, this.notices, this.editors, splitterY, this.panelHost)
 
     this.statusLine = document.createElement('footer')
     this.statusLine.className = 'ide-status'
@@ -125,14 +121,65 @@ export class Workbench {
     const key = (e: KeyboardEvent) => this.onKey(e)
     this.root.addEventListener('keydown', key)
     this.offs.push(() => this.root.removeEventListener('keydown', key))
+    this.offs.push(watchFocusExit(this.root, deps.container))
     if (deps.layout === 'auto' && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver((entries) => {
         const width = entries[0]?.contentRect.width ?? 0
-        if (width > 0) this.root.dataset.layout = width < COMPACT_BELOW_PX ? 'compact' : 'wide'
+        if (width > 0) {
+          this.root.dataset.layout = width < COMPACT_BELOW_PX ? 'compact' : 'wide'
+          if (this.root.dataset.layout === 'compact' && !this.deps.shell.has('keyRow')) this.deps.shell.noteFallback('keyRow')
+        }
       })
       this.resizeObserver.observe(deps.container)
     }
+    this.offs.push(
+      deps.shell.onFallback((capability, notice) => {
+        // Each fallback notice stays visible: the banner shows only the latest message.
+        const line = document.createElement('p')
+        line.className = 'ide-notice'
+        line.dataset.capability = capability
+        line.textContent = notice
+        this.notices.append(line)
+      }),
+    )
+    this.keyRow = this.buildKeyRow()
+    this.root.append(this.keyRow.element)
+    this.offs.push(() => this.keyRow.dispose())
     this.renderStatus()
+  }
+
+  private readonly notices: HTMLElement
+  private keyRow!: { element: HTMLElement; dispose(): void }
+
+  /** The in-page key row of the compact layout, or the host one when the shell declares `keyRow`. */
+  private buildKeyRow(): { element: HTMLElement; dispose(): void } {
+    const element = document.createElement('div')
+    element.className = 'ide-keyrow'
+    element.setAttribute('role', 'toolbar')
+    element.setAttribute('aria-label', 'Keys')
+    const press = (key: string): void => {
+      const content = this.active ? this.editorOf(this.active)?.element.querySelector('.cm-content') : null
+      content?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    }
+    if (this.deps.shell.has('keyRow')) {
+      element.hidden = true
+      const bridge = this.deps.shell.use('keyRow')
+      bridge.show({ schema_version: 1, keys: [...KEY_ROW_KEYS] })
+      const off = bridge.onKey(press)
+      return { element, dispose: () => (off(), bridge.hide()) }
+    }
+    for (const key of KEY_ROW_KEYS) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = keyLabel(key)
+      b.dataset.key = key
+      b.addEventListener('mousedown', (e) => e.preventDefault()) // keep the editor focus
+      b.addEventListener('click', () => press(key))
+      element.append(b)
+    }
+    // Declared fallback: only the compact layout shows it (css) and reports the notice.
+    if (this.root.dataset.layout === 'compact') this.deps.shell.noteFallback('keyRow')
+    return { element, dispose: () => element.remove() }
   }
 
   private splitter(which: 'tree' | 'panel'): HTMLElement {
@@ -226,7 +273,7 @@ export class Workbench {
     if (buffer.binary) {
       host.textContent = 'This file is binary. This build has no viewer for it.'
     } else {
-      const reserved = [...(this.deps.platform?.reservedShortcuts ?? []), ...(this.deps.keymap?.reserved ?? [])]
+      const reserved = mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved)
       const editor = createEditor(host, { doc: buffer.text, readOnly: buffer.readOnly, indent: buffer.indent, reserved, label: `Editor ${buffer.path}` })
       entry.editor = editor
       entry.offs.push(
@@ -490,8 +537,7 @@ export class Workbench {
 
   private onKey(e: KeyboardEvent): void {
     const chord = chordOf(e)
-    const reserved = [...(this.deps.platform?.reservedShortcuts ?? []), ...(this.deps.keymap?.reserved ?? [])]
-    if (reserved.includes(chord)) return // a reserved chord reaches the host untouched
+    if (isReserved(e, mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved))) return // a reserved chord reaches the host untouched
     if (chord === 'Mod-s' && this.active) {
       e.preventDefault()
       void this.save(this.active)
@@ -573,6 +619,19 @@ export class Workbench {
       }
     })
     this.statusLine.append(toggle)
+    if (this.active) {
+      const path = this.active
+      const action = (label: string, cls: string, run: () => Promise<void>): void => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = cls
+        b.textContent = label
+        b.addEventListener('click', () => void run().then(() => this.say(`${label}: done.`, false), (e: unknown) => this.showRefusal(e instanceof RefusalError ? e.state : mapRefusal(e), path)))
+        this.statusLine.append(b)
+      }
+      action('Copy path', 'ide-copy-path', () => this.deps.shell.copyText(path))
+      action('Share', 'ide-share', () => this.deps.shell.shareText({ title: path, text: path }))
+    }
   }
 
   /** The status line text, for tests and the host's accessibility checks. */
