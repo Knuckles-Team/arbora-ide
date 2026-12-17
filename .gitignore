@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+*.log
+specs/*/status.json
+.venv/
+__pycache__/
