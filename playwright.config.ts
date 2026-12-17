@@ -21,7 +21,7 @@ const port = Number(process.env.IDE_E2E_PORT)
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: ['*.browser.ts'],
+  testMatch: ['**/*.browser.ts'],
   workers: 1,
   timeout: 60_000,
   // IDE_E2E_CHROMIUM points at an installed browser binary when the one Playwright expects is not downloaded.

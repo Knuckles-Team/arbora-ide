@@ -40,14 +40,29 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test e2e/embed.browser.ts
+      - run: pnpm exec playwright test e2e/embed.browser.ts e2e/projects
+
+  # The budgets of IDE-EDITOR-R007.2 on the built bundle: start to first keystroke and key to paint.
+  perf:
+    name: perf
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test e2e/perf.browser.ts
 
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, embed-browser]
+    needs: [npm, embed-browser, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
