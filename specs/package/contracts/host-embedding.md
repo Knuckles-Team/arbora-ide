@@ -29,7 +29,7 @@ interface EmbedHost {
   bundleVersion: string;        // package version the host expects, for example "1.2.0"
 }
 interface PlatformInfo {
-  kind: 'web' | 'desktop' | 'phone';   // a phone host sets 'phone', never 'mobile'
+  kind: 'desktop' | 'phone' | 'web';   // a phone host sets 'phone', never 'mobile'
   os?: string;
   hardwareKeyboard?: boolean;
   reservedShortcuts?: string[];  // chords such as "Mod-k"
@@ -43,7 +43,7 @@ interface PlatformInfo {
 
 The embed page relays each handle event as a bubbling `CustomEvent` named `arbora-ide:<event>` on `window`, with the payload in `detail`. It sets `window.arboraIde = { dispatch, getState }` so the host script can send actions. The events are `context`, `dirty`, `review`, `connection`, `detach` and `confirm` (`IDE-PACKAGE-R001.2` lists the payloads). The actions are `theme`, `panel.show`, `review.open`, `confirm.result`, `platform.update` and `connection.update`.
 
-`confirm` fires before a plan-confirmed write is resent. A host that wants a native dialog calls `preventDefault` on the event and later sends `confirm.result` with the same `id`. Without `preventDefault` the editor shows its own dialog. `platform.update` carries `hardwareKeyboard` when an external keyboard connects or leaves. `connection.update` carries `online`, the network state the host observes. The page never receives a token in any event or action.
+`confirm` fires before a plan-confirmed write is resent. A host that wants a native dialog calls `preventDefault` on the event and later sends `confirm.result` with the same `id`. Without `preventDefault` the editor shows its own dialog. `platform.update` carries `hardwareKeyboard` when an external keyboard connects or leaves. `connection.update` carries `online`, the network state the host observes. The phone host sends both: `UNDERSTORY-SURFACES-R020.7` sends `platform.update` and `UNDERSTORY-SURFACES-R020.5` sends `connection.update`. A desktop or web host may send them, and no row requires it. The page never receives a token in any event or action.
 
 ### Theme
 

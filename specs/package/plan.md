@@ -16,7 +16,7 @@ One npm package, `@knuckles-team/arbora-ide`, holds the editor, the workspace so
 - **Project Type**: single npm package with three entry points.
 - **Performance Goals**: critical bundle 600 KiB gzip, start 1.2 s p95 and key to paint 50 ms p95 on the reference phone, owned by `IDE-EDITOR-R007.2` and measured by its gate.
 - **Constraints**: no network code in `src/ide/` and `src/source/`; every runtime part permissively licensed; no credential in the page.
-- **Scale/Scope**: 44 served operations, ten closed records, seven channel kinds, seven shell capabilities, 54 refusal codes.
+- **Scale/Scope**: 43 page-callable operations, ten closed records, seven channel kinds, seven shell capabilities, 54 refusal codes.
 
 ## Constitution Check
 
@@ -55,7 +55,7 @@ The unknowns and their resolutions are in [research.md](research.md): the editor
 - **Owner.** `ide-arbora-ide` owns the editor, the source contract and the embed page by the ecosystem boundaries table, row "what a person sees". Served operations and channels belong to Arbora. Files, terminals and language servers belong to the workspace connector.
 - **Cohesion.** The source contract, the refusal table and the channel machine change together with the Arbora operation registry and live in `src/source/`. Theme, focus and shell fallbacks change with the host contract and live in `src/ide/`. The editor features change for UX reasons and live in the editor family.
 - **Dependency direction.** `src/embed/` imports `src/ide/` and `src/source/`. `src/ide/` imports `src/source/` types. `src/source/` imports only `zod`. No import points back. Parts are imported only by `src/ide/adapters/`.
-- **Interface depth.** `WorkspaceSource` hides 44 operations behind one typed object, with call sites `src/ide/workbench/workbench.ts` and `src/embed/main.ts`. `ShellBridge` hides seven capabilities behind `shell.use`, with call sites `src/ide/shell.ts` and `src/embed/main.ts`. `Channel` hides the resume logic, with call sites `src/source/source.ts` and `src/ide/workbench/workbench.ts`.
+- **Interface depth.** `WorkspaceSource` hides 43 operations behind one typed object, with call sites `src/ide/workbench/workbench.ts` and `src/embed/main.ts`. `ShellBridge` hides seven capabilities behind `shell.use`, with call sites `src/ide/shell.ts` and `src/embed/main.ts`. `Channel` hides the resume logic, with call sites `src/source/source.ts` and `src/ide/workbench/workbench.ts`.
 - **Special cases.** The demo source and the live source share one interface, so no branch tests for "demo". A missing shell capability uses the same fallback path as an absent flag.
 - **State.** The channel lifecycle is one explicit machine with a test for each edge (`IDE-PACKAGE-R002.2`, `data-model.md`). The buffer, review and offline machines are owned by the editor family.
 - **Environment.** The host varies the transport, the shell, the platform and the theme at run time. The package has no deployment-specific code.

@@ -141,4 +141,8 @@ Sources:
 - R-13: `workspace.demo.get` has no package caller, because the demo source is in memory. Open: arbora and the orchestrator decide whether to drop the operation or give it a caller.
 - R-14: The call-site path `src/ide/workbench.ts` contradicted the editor path. Closed by: IDE-PACKAGE-R001.2.
 - R-15: `registerViewer` had no entry in `MountOptions`. Closed by: IDE-PACKAGE-R001.2 (`viewers`) and IDE-EDITOR-R001.4.
+- R-16: Confirmed against `ARBORA-OPS-R995.1`: the contract used the singular route, lacked `session_id` in `ChannelOpen`, and the `Workspace` record held `labels` and name-only `secret_refs` that the host model does not hold. The record now equals the host model plus `schema_version`. Closed by: IDE-PACKAGE-R002.1 and `contracts/workspace-source.md` (answers R-12)
+- R-17: `registry_digest` was in `WorkspaceCapabilities` but `ARBORA-OPS-R995.6` does not serve it. The field is removed (the smaller change), and `workspace_id`, `session_id` and `focus_rules` are added to match R995.6. The drift test uses the fixture `operations.json`. Closed by: IDE-PACKAGE-R002.1
+- R-18: `workspace.demo.get` had no package caller. It is removed from the 44-operation list, now 43, and the demo source is marked by `isDemo`, not a record label. Closed by: IDE-PACKAGE-R002.3 (answers R-13)
+- R-19: The platform kinds are `desktop`, `phone` and `web`, and `platform.update` and `connection.update` had no named sender. The phone host sends both (`UNDERSTORY-SURFACES-R020.5`, `.7`). Closed by: `contracts/host-embedding.md`
 - Facts checked: the web editor FAQ answers No to mobile browser support, and the chosen core lists native selection on phones (both read on 2026-12-17). The bundle size and licence pins stay unverified until the gates run.
