@@ -18,3 +18,6 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 
 ## Local specifications
 
+- [IDE-PACKAGE — Arbora IDE package](package/spec.md)
+
+- [IDE-PROOF — Proof across project kinds](proof/spec.md)
