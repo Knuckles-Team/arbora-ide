@@ -9,7 +9,7 @@ The editor and development environment that Overstory, Axil and Understory host.
 | Owns | Never owns (route it to) |
 |---|---|
 | The editor, its language and review features, the workbench layout, the compact touch layout | Served operations, admission and channels (arbora, `ARBORA-`) |
-| The `WorkspaceSource` contract, its schemas and the demo source | Files, terminals, language servers and tasks on a host (workspace-connector, `CONN-WORKSPACE-CONNECTOR-`) |
+| The `WorkspaceSource` contract, its schemas and the demo source | Files, terminals, language servers and tasks on a host (repository-manager, `RM-WORKSPACE-`) |
 | The embed page and the shell-bridge contract | The page shell of a host (overstory, axil, understory) |
 | The npm package and its release | Facts, changesets, impact and gates (medulla, `MEDULLA-`) |
 

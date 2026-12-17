@@ -8,8 +8,8 @@ Governing spec: [spec.md](spec.md).
 - Existing row: `IDE-PACKAGE-R002.3`, the demo source that the sandbox journey checks.
 - Existing row: `IDE-PACKAGE-R003.3`, the shell capabilities that the parity journey checks.
 - Harness precedent: the city package browser test `e2e/embed.browser.ts` of `CITY-PACKAGE-R001.5`, row line `specs/package/requirements.md:14` of the city repository.
-- Cross-repo row: `CONN-WORKSPACE-CONNECTOR-HOST-R001.3` (environment resolution) and `CONN-WORKSPACE-CONNECTOR-HOST-R001.4` (locations), planned in the workspace connector repository.
-- Cross-repo row: `CONN-WORKSPACE-CONNECTOR-PROCESSES-R001` (terminals) and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002` (language servers), planned in the same repository.
+- Cross-repo row: `RM-WORKSPACE-HOST-R001.3` (environment resolution) and `RM-WORKSPACE-HOST-R001.4` (locations), planned in the repository-manager repository.
+- Cross-repo row: `RM-WORKSPACE-PROCESSES-R001` (terminals) and `RM-WORKSPACE-PROCESSES-R002` (language servers), planned in the same repository.
 - Cross-repo row: `ARBORA-OPS-R996.2` (channel endpoint) and `ARBORA-OPS-R996.4` (anonymous refusal), planned in the Arbora repository.
 - Cross-repo row: `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7` and `UNDERSTORY-SURFACES-R020.10`, the host acceptance rows.
 - Contract: `contracts/project-journey.md:1` and `contracts/host-acceptance.md:1`.
@@ -47,7 +47,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Contradictions
 
-- same-repo: C-1 The preview and check-run steps need workspace connector rows at S2 (ports, tasks and test results). Resolution: decided D-6 moves them to S2 rows.
+- same-repo: C-1 The preview and check-run steps need workspace host rows at S2 (ports, tasks and test results). Resolution: decided D-6 moves them to S2 rows.
 - cross-repo-index: C-2 `IDE-PROOF-R001.3` named a breakpoint, and the debug rows of the editor family are S4. Resolution: decided D-4.
 - constitution: none found; the proof keeps article R-II through the parity row.
 - ecosystem-boundaries: none found; the proof drives the IDE page and routes every defect to the owning repository.

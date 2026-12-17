@@ -2,8 +2,8 @@
 
 The editor joins a shared document and shows other principals. The workspace host keeps one shared document per open file and saves it with a revision check.
 
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R007.1
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R007.2
+Provider: repository-manager RM-WORKSPACE-HOST-R007.1
+Provider: repository-manager RM-WORKSPACE-HOST-R007.2
 Consumer: arbora-ide IDE-EDITOR-R008.1
 Consumer: arbora-ide IDE-EDITOR-R008.2
 

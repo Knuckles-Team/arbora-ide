@@ -1,12 +1,12 @@
 # Project journey harness contract
 
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R001.3
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R001.4
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R001.5
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R001
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R002
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R004
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R005
+Provider: repository-manager RM-WORKSPACE-HOST-R001.3
+Provider: repository-manager RM-WORKSPACE-HOST-R001.4
+Provider: repository-manager RM-WORKSPACE-HOST-R001.5
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R001
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R002
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R004
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R005
 Provider: arbora ARBORA-OPS-R996.2
 Provider: arbora ARBORA-OPS-R996.7
 Consumer: arbora-ide IDE-PROOF-R001.1
@@ -32,7 +32,7 @@ Only the entry of kind `public` names a project that is not ours. A revision mus
 
 The harness starts the Arbora door with `e2e/harness/door.ts`, then the workspace host with `e2e/harness/host.ts`. It gives the host the lock entry. The page reaches the host only through the door. The journey calls `workspace.open` with the entry, waits for the `Workspace` record state `Ready`. It drives the IDE page with the browser runner. A journey step is one named assertion. The harness writes a step log with `step`, `result` and `ms`, and no file content.
 
-A second host at a `remote` location stands in for the build host (`CONN-WORKSPACE-CONNECTOR-HOST-R001.4`).
+A second host at a `remote` location stands in for the build host (`RM-WORKSPACE-HOST-R001.4`).
 
 ## Refusal codes
 
@@ -48,4 +48,4 @@ A second host at a `remote` location stands in for the build host (`CONN-WORKSPA
 
 ## Test vectors
 
-`tests/proof/fixtures/lock-*.json` in this repository holds a valid lock, a short revision, a copyleft licence and a missing field. The workspace connector tests its environment resolution against the same project files.
+`tests/proof/fixtures/lock-*.json` in this repository holds a valid lock, a short revision, a copyleft licence and a missing field. The workspace host tests its environment resolution against the same project files.

@@ -2,13 +2,13 @@
 
 The editor lists, reads and writes files, follows directory changes and reads check results. The workspace host owns the file model and the check records.
 
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R002.1
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R002.2
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R002.4
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R003.1
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R004.2
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-HOST-R008.1
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3
+Provider: repository-manager RM-WORKSPACE-HOST-R002.1
+Provider: repository-manager RM-WORKSPACE-HOST-R002.2
+Provider: repository-manager RM-WORKSPACE-HOST-R002.4
+Provider: repository-manager RM-WORKSPACE-HOST-R003.1
+Provider: repository-manager RM-WORKSPACE-HOST-R004.2
+Provider: repository-manager RM-WORKSPACE-HOST-R008.1
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R004.3
 Provider: arbora ARBORA-OPS-R996.1
 Consumer: arbora-ide IDE-EDITOR-R001.1
 Consumer: arbora-ide IDE-EDITOR-R001.6

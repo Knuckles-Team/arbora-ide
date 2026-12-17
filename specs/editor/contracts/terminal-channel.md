@@ -2,7 +2,7 @@
 
 The editor draws terminals from the `terminal` channel. The workspace host owns the shell process, the pseudo terminal and the scrollback.
 
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R001
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R001
 Consumer: arbora-ide IDE-EDITOR-R001.7
 
 ## Wire shape
@@ -19,8 +19,8 @@ The editor calls `openChannel('terminal', params)` on the source. The params car
 
 ## Authoritative types
 
-The frame tags are in the data model of the workspace connector processes family. The `Channel` object is in `IDE-PACKAGE-R002.2`. Secrets: terminal bytes are secret-bearing. No tool of ours logs or traces them, and the transcript stays on the host.
+The frame tags are in the data model of the workspace processes family. The `Channel` object is in `IDE-PACKAGE-R002.2`. Secrets: terminal bytes are secret-bearing. No tool of ours logs or traces them, and the transcript stays on the host.
 
 ## Test vectors
 
-`tests/ide/vectors/terminal-session.jsonl` (planned) holds input, output, resize, a replay and a ninth open. The editor tests replay it through a fake channel. The host tests of `CONN-WORKSPACE-CONNECTOR-PROCESSES-R001.2` and `R001.3` read the same file.
+`tests/ide/vectors/terminal-session.jsonl` (planned) holds input, output, resize, a replay and a ninth open. The editor tests replay it through a fake channel. The host tests of `RM-WORKSPACE-PROCESSES-R001.2` and `R001.3` read the same file.

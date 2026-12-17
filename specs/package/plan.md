@@ -52,7 +52,7 @@ The unknowns and their resolutions are in [research.md](research.md). They are t
 
 ## Phase 1: Design
 
-- **Owner.** `ide-arbora-ide` owns the editor, the source contract and the embed page. The ecosystem boundaries table says so in the row "what a person sees". Served operations and channels belong to Arbora. Files, terminals and language servers belong to the workspace connector.
+- **Owner.** `ide-arbora-ide` owns the editor, the source contract and the embed page. The ecosystem boundaries table says so in the row "what a person sees". Served operations and channels belong to Arbora. Files, terminals and language servers belong to the workspace host.
 - **Cohesion.** The source contract, the refusal table and the channel machine change together with the Arbora operation registry. They live in `src/source/`. Theme, focus and shell fallbacks change with the host contract and live in `src/ide/`. The editor features change for UX reasons and live in the editor family.
 - **Dependency direction.** `src/embed/` imports `src/ide/` and `src/source/`. `src/ide/` imports `src/source/` types. `src/source/` imports only `zod`. No import points back. Parts are imported only by `src/ide/adapters/`.
 - **Interface depth.** `WorkspaceSource` hides 43 operations behind one typed object, with call sites `src/ide/workbench/workbench.ts` and `src/embed/main.ts`. `ShellBridge` hides seven capabilities behind `shell.use`, with call sites `src/ide/shell.ts` and `src/embed/main.ts`. `Channel` hides the resume logic, with call sites `src/source/source.ts` and `src/ide/workbench/workbench.ts`.

@@ -103,4 +103,4 @@ A person works in a workspace with secret files. No credential or secret content
 - The host injects an `ArboraTransport` that adds credentials on the host side and resolves approvals and plan references.
 - Arbora serves the operations and the channel endpoint of `ARBORA-OPS-R996`.
 - The three hosts run a web view or a browser page with module script and worker support.
-- The workspace host, its files, terminals and language servers are out of scope. They belong to the workspace connector.
+- The workspace host, its files, terminals and language servers are out of scope. They belong to the workspace host family of repository-manager.

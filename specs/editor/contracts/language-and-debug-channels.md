@@ -2,8 +2,8 @@
 
 The editor talks the language server protocol and the debug adapter protocol over admitted channels. The workspace host relays the bytes to the server or the adapter.
 
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2
-Provider: workspace-connector CONN-WORKSPACE-CONNECTOR-PROCESSES-R003.1
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R002.2
+Provider: repository-manager RM-WORKSPACE-PROCESSES-R003.1
 Consumer: arbora-ide IDE-EDITOR-R002.1
 Consumer: arbora-ide IDE-EDITOR-R002.3
 
@@ -30,4 +30,4 @@ The message types come from the published language server protocol and debug ada
 
 ## Test vectors
 
-`tests/ide/vectors/lsp-session.jsonl` and `tests/ide/vectors/dap-session.jsonl` (planned) hold recorded sessions with the capability frame, a restart and an expired resume. The editor tests replay them through a fake channel. The host conformance tests of `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2` and `R003.1` replay the same files.
+`tests/ide/vectors/lsp-session.jsonl` and `tests/ide/vectors/dap-session.jsonl` (planned) hold recorded sessions with the capability frame, a restart and an expired resume. The editor tests replay them through a fake channel. The host conformance tests of `RM-WORKSPACE-PROCESSES-R002.2` and `R003.1` replay the same files.

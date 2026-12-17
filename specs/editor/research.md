@@ -8,7 +8,7 @@
 - Desktop host pattern: `axil/qt/city_widget.py:62` (`CityWidget`) loads a vendored embed in a web view. `AXIL-CLIENT-R030.1` copies it for the editor.
 - Served operations: `ARBORA-OPS-R996.1` (`specs/hosted-api-operations/requirements.md:613` in arbora) and `ARBORA-OPS-R996.5` (line 617) provide the operations that these rows call.
 - Draft changesets: `MEDULLA-SCM-R020.2` and `MEDULLA-SCM-R020.3` (`specs/source-changesets/requirements.md:52` and `:53` in medulla) provide accept and impact. `MEDULLA-SCM-R015.3` (line 39) selects the gates.
-- Host channels: `CONN-WORKSPACE-CONNECTOR-HOST-R003.1` (`specs/host/requirements.md:20` in workspace-connector) is the watch channel. `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2` and `CONN-WORKSPACE-CONNECTOR-PROCESSES-R003.1` relay the language server and debug adapter protocols.
+- Host channels: `RM-WORKSPACE-HOST-R003.1` (`specs/workspace-host/requirements.md:20` in repository-manager) is the watch channel. `RM-WORKSPACE-PROCESSES-R002.2` and `RM-WORKSPACE-PROCESSES-R003.1` relay the language server and debug adapter protocols.
 - Package contract: `IDE-PACKAGE-R002.1` (`specs/package/requirements.md:15`), `IDE-PACKAGE-R002.2` (line 16) and `IDE-PACKAGE-R003.3` (line 23) give the records, the channel object and the shell bridge.
 - Repository rules: `.specify/memory/constitution.md` articles R-V (agents propose, people accept) and R-VII (budgets are gates) bind `IDE-EDITOR-R003.3` and `IDE-EDITOR-R007.2`.
 
@@ -21,7 +21,7 @@
 - A-5: A phone web view may evict web storage. Status: decided D-5. Decision: the offline store uses the shell durable store only, and the layout store uses it with a browser-storage fallback.
 - A-6: No operation lists file names across a whole workspace. Status: decided D-6. Decision: quick open ranks recent files and loaded pages. A file-name index is a non-goal of this spec.
 - A-7: The context event can carry an agent request. Status: decided D-7. Decision: `IDE-EDITOR-R004.2` adds one `request` field to the `context` event payload. `IDE-PACKAGE-R001.2` now lists it with the `AgentRequest` type.
-- A-8: Result files in the static analysis interchange format and in JUnit XML reach the editor as `CheckRun` records. Status: decided D-8. Decision: the editor never parses a result file; the host builds the records (`CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3`).
+- A-8: Result files in the static analysis interchange format and in JUnit XML reach the editor as `CheckRun` records. Status: decided D-8. Decision: the editor never parses a result file; the host builds the records (`RM-WORKSPACE-PROCESSES-R004.3`).
 - A-9: The reference laptop and reference phone are fixed configurations. Status: decided D-9. Decision: `e2e/reference-devices.json` (planned) lists them, and the gate refuses a run on another machine class.
 
 ## Decisions

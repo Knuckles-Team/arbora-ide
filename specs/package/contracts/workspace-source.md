@@ -59,7 +59,7 @@ Every record carries `schema_version` (integer, 1) and refuses an unknown field.
 | `ChannelOpen` | `schema_version`, `channel_id`, `session_id`, `kind`, `resume_window_ms` (default 60000), `max_message_bytes` (default 1048576), `replay_bytes`, `last_seq` |
 | `WorkspaceCapabilities` | `schema_version`, `workspace_id`, `session_id`, `protocol_versions`, `features`, `limits`, `keybinding_profiles`, `reserved_shortcuts`, `focus_rules`, `channel_kinds` |
 
-The file and workspace fields follow the workspace host data model, which Arbora passes through unchanged (`ARBORA-OPS-R996.1`, `CONN-WORKSPACE-CONNECTOR-HOST`), plus `schema_version`. The page adds no field. The demo source is marked by the source itself, never by a record field. A record never holds a token, a secret value or secret path content.
+The file and workspace fields follow the workspace host data model, which Arbora passes through unchanged (`ARBORA-OPS-R996.1`, `RM-WORKSPACE-HOST`), plus `schema_version`. The page adds no field. The demo source is marked by the source itself, never by a record field. A record never holds a token, a secret value or secret path content.
 
 ### Channels
 
