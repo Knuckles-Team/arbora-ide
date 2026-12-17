@@ -1,0 +1,75 @@
+/* Design tokens (IDE-PACKAGE-R003.1). This is the only file that holds colour literals. A host overrides --ide-* on the container. */
+.ide,
+.ide[data-theme='light'] {
+  --ide-editor-bg: #ffffff;
+  --ide-editor-fg: #1f2328;
+  --ide-caret: #0969da;
+  --ide-selection: #b6d6fb;
+  --ide-gutter-bg: #f6f8fa;
+  --ide-gutter-fg: #57606a;
+  --ide-active-line: #f0f3f6;
+  --ide-bracket-match: #cfe8ff;
+  --ide-search-match: #fff1a8;
+  --ide-panel-bg: #f6f8fa;
+  --ide-panel-fg: #1f2328;
+  --ide-side-bg: #f6f8fa;
+  --ide-border: #d0d7de;
+  --ide-focus: #0969da;
+  --ide-accent: #0969da;
+  --ide-accent-fg: #ffffff;
+  --ide-danger: #b42318;
+  --ide-badge-bg: #7a4e00;
+  --ide-badge-fg: #ffffff;
+  --ide-status-bg: #eaeef2;
+  --ide-status-fg: #1f2328;
+  --ide-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --ide-font-size: 13px;
+}
+
+.ide[data-theme='dark'] {
+  --ide-editor-bg: #0d1117;
+  --ide-editor-fg: #e6edf3;
+  --ide-caret: #58a6ff;
+  --ide-selection: #1f4a7a;
+  --ide-gutter-bg: #161b22;
+  --ide-gutter-fg: #8b949e;
+  --ide-active-line: #161b22;
+  --ide-bracket-match: #254468;
+  --ide-search-match: #6b5a00;
+  --ide-panel-bg: #161b22;
+  --ide-panel-fg: #e6edf3;
+  --ide-side-bg: #161b22;
+  --ide-border: #30363d;
+  --ide-focus: #58a6ff;
+  --ide-accent: #58a6ff;
+  --ide-accent-fg: #0d1117;
+  --ide-danger: #ff7b72;
+  --ide-badge-bg: #d29922;
+  --ide-badge-fg: #0d1117;
+  --ide-status-bg: #1c2128;
+  --ide-status-fg: #e6edf3;
+}
+
+.ide[data-theme='high-contrast'] {
+  --ide-editor-bg: #000000;
+  --ide-editor-fg: #ffffff;
+  --ide-caret: #ffff00;
+  --ide-selection: #0050a0;
+  --ide-gutter-bg: #000000;
+  --ide-gutter-fg: #ffffff;
+  --ide-active-line: #1a1a1a;
+  --ide-bracket-match: #005f5f;
+  --ide-search-match: #7a5c00;
+  --ide-panel-bg: #000000;
+  --ide-panel-fg: #ffffff;
+  --ide-side-bg: #000000;
+  --ide-border: #ffffff;
+  --ide-focus: #ffff00;
+  --ide-accent: #ffff00;
+  --ide-accent-fg: #000000;
+  --ide-danger: #ff6e6e;
+  --ide-badge-bg: #ffff00;
+  --ide-badge-fg: #000000;
+  --ide-status-bg: #000000;
+  --ide-status-fg: #ffffff;
+}

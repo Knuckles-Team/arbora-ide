@@ -14,6 +14,7 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['tests/ide/**/*.test.ts', 'tests/shell/**/*.test.ts', 'tests/embed/**/*.test.ts'],
           environmentOptions: { jsdom: { url: 'http://localhost' } },
+          setupFiles: ['./tests/setup-dom.ts'],
         },
       },
     ],

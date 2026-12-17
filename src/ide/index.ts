@@ -1,0 +1,196 @@
+import './theme.css'
+import './ide.css'
+import { RefusalError, describeRefusal, mapRefusal, refusalState, type Workspace } from '../source'
+import type { IdeAction } from './actions'
+import { BufferStore } from './buffer/buffer-store'
+import { ContextPublisher } from './context-publisher'
+import { IdeEmitter } from './events'
+import { createShellRuntime } from './shell'
+import { TerminalPanel } from './terminal/panel'
+import { ConfirmBroker } from './workbench/confirm'
+import { Workbench } from './workbench/workbench'
+import type { IdeHandle, IdeSnapshot, MountOptions } from './types'
+
+export { HOST_CONTRACT_MAJOR } from './contract'
+export { IDE_EVENT_NAMES } from './types'
+export type { IdeAction } from './actions'
+export type {
+  AgentRequest,
+  ConnectionState,
+  IdeEventName,
+  IdeEvents,
+  IdeHandle,
+  IdeListener,
+  IdeSnapshot,
+  KeymapProfile,
+  KeyRowLayout,
+  MountOptions,
+  PlatformInfo,
+  ShellBridge,
+  ShellCapability,
+  ViewerEntry,
+} from './types'
+
+/**
+ * Mount the editor in `container` (IDE-PACKAGE-R001.2). This is the one place that builds the components of the
+ * editor (IDE-EDITOR-R009): the buffer store, the terminal panel, the workbench, the confirm broker and the context
+ * publisher. Everything the editor reads or writes goes through `options.source`.
+ */
+export function mountIde(container: HTMLElement, options: MountOptions): IdeHandle {
+  const { source } = options
+  const emitter = new IdeEmitter()
+  const shell = createShellRuntime(options.shell)
+  const placeholder = document.createElement('div')
+  placeholder.className = 'ide-loading'
+  placeholder.setAttribute('role', 'status')
+  placeholder.textContent = 'Opening the workspace.'
+  container.append(placeholder)
+
+  let disposed = false
+  let workspace: Workspace | null = null
+  let refusal: IdeSnapshot['refusal'] = null
+  const layout: 'wide' | 'compact' = options.layout === 'compact' ? 'compact' : 'wide'
+  let theme = 'light'
+  let workbench: Workbench | null = null
+  let store: BufferStore | null = null
+  let terminals: TerminalPanel | null = null
+  let confirm: ConfirmBroker | null = null
+  let context: ContextPublisher | null = null
+  const queued: (() => void)[] = []
+
+  async function resolveWorkspace(): Promise<Workspace> {
+    if (options.workspaceId) return source.invoke('workspace.get', { workspace_id: options.workspaceId })
+    const list = await source.invoke('workspace.list', {})
+    const found = list.workspaces.find((w) => w.state === 'Ready') ?? list.workspaces[0]
+    if (!found) throw new RefusalError(refusalState('WORKSPACE_NOT_FOUND'))
+    return found
+  }
+
+  /** The chords the door reports as reserved for this workspace. An absent capability answer reserves none. */
+  async function reservedShortcuts(workspaceId: string): Promise<string[]> {
+    try {
+      const caps = await source.invoke('workspace.capabilities.get', { workspace_id: workspaceId })
+      return caps.reserved_shortcuts
+    } catch (error) {
+      if (error instanceof RefusalError) return []
+      throw error
+    }
+  }
+
+  const ready: Promise<void> = (async () => {
+    try {
+      const ws = await resolveWorkspace()
+      if (disposed) return
+      workspace = ws
+      const reserved = await reservedShortcuts(ws.id)
+      if (disposed) return
+      const files = source.fileStore(ws.id)
+      store = new BufferStore(files, { readOnly: source.isDemo })
+      confirm = new ConfirmBroker(container, emitter)
+      terminals = new TerminalPanel({
+        source,
+        workspaceId: ws.id,
+        detachable: options.platform?.kind === 'desktop',
+        onDetach: () => emitter.emit('detach', { panel: 'terminal' }),
+      })
+      workbench = new Workbench({
+        container,
+        source,
+        workspace: ws,
+        files,
+        store,
+        terminals,
+        shell,
+        emitter,
+        confirm,
+        layout: options.layout ?? 'auto',
+        platform: options.platform,
+        keymap: { ...options.keymap, reserved: [...(options.keymap?.reserved ?? []), ...reserved] },
+        onContextChange: () => context?.notify(),
+      })
+      context = new ContextPublisher({ workspace: ws, source, emitter, input: () => workbench!.contextInput() })
+      placeholder.remove()
+      workbench.setTheme(theme)
+      if (options.platform?.hardwareKeyboard !== undefined) workbench.setHardwareKeyboard(options.platform.hardwareKeyboard)
+      emitter.emit('connection', { state: 'Online' })
+      await workbench.start()
+      for (const run of queued.splice(0)) run()
+    } catch (error) {
+      const state = error instanceof RefusalError ? error.state : mapRefusal(error)
+      refusal = { code: state.code, message: describeRefusal(state) }
+      placeholder.setAttribute('role', 'alert')
+      placeholder.textContent = `${state.code}: ${state.message}`
+    }
+  })()
+
+  const afterReady = (run: () => void): void => {
+    if (workbench) run()
+    else queued.push(run)
+  }
+
+  const handle: IdeHandle = {
+    async open(path) {
+      await ready
+      if (!workbench) throw new RefusalError(refusalState(refusal?.code ?? 'WORKSPACE_NOT_FOUND'))
+      await workbench.openFile(path)
+    },
+    dispatch(action: IdeAction) {
+      if (disposed) return
+      switch (action.type) {
+        case 'theme':
+          theme = action.theme
+          afterReady(() => workbench?.setTheme(theme))
+          break
+        case 'panel.show':
+          afterReady(() => workbench?.showPanel(action.panel))
+          break
+        case 'confirm.result':
+          confirm?.answer(action.id, action.approved)
+          break
+        case 'platform.update':
+          afterReady(() => workbench?.setHardwareKeyboard(action.hardwareKeyboard))
+          break
+        case 'connection.update':
+          afterReady(() => workbench?.setConnection(action.online ? 'Online' : 'Offline'))
+          break
+        case 'review.open':
+          afterReady(() => {
+            void source.invoke('workspace.changeset.get', { workspace_id: workspace!.id, draft_id: action.draft }).then(
+              (draft) => emitter.emit('review', { workspace_id: draft.workspace_id, draft_id: draft.id, hunk_count: draft.hunk_count }),
+              (error: unknown) => workbench?.showBanner(`${describeRefusal(mapRefusal(error), action.draft)}`),
+            )
+          })
+          break
+      }
+    },
+    getState(): IdeSnapshot {
+      const snap = workbench?.snapshot()
+      return {
+        isDemo: source.isDemo,
+        workspace,
+        refusal,
+        layout: snap?.layout ?? layout,
+        connection: snap?.connection ?? 'Online',
+        activePath: snap?.activePath ?? null,
+        openPaths: snap?.openPaths ?? [],
+        dirtyPaths: snap?.dirtyPaths ?? [],
+        panel: snap?.panel ?? null,
+        theme: snap?.theme ?? theme,
+      }
+    },
+    on: (event, listener) => emitter.on(event, listener),
+    dispose() {
+      if (disposed) return
+      disposed = true
+      context?.dispose()
+      workbench?.dispose()
+      terminals?.dispose()
+      confirm?.dispose()
+      store?.dispose()
+      placeholder.remove()
+      emitter.clear()
+      queued.length = 0
+    },
+  }
+  return handle
+}
