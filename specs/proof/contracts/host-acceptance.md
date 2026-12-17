@@ -23,11 +23,11 @@ interface HostStarter {
 
 `declared` lists the shell capabilities the host provides. The journey `e2e/parity/journey.ts` runs the same steps on each page and, for each capability not in `declared`, checks that the fallback notice of `contracts/host-embedding.md` appears. The report holds `{ host, declared, absent, steps }`.
 
-The sandbox starter opens the anonymous page of the web host. The page mounts the demo workspace. A terminal, task or port request answers `WORKSPACE_ANONYMOUS_REFUSED` from the door for a served call, or `CAPABILITY_ABSENT` from the demo source for a local one.
+The sandbox starter opens the anonymous page of the web host, built with and without the sandbox flag. With the flag the page mounts the demo workspace and sends no `workspace.*` call. A terminal, task or port request answers `CAPABILITY_ABSENT` from the demo source. Without the flag an anonymous workspace read answers `WORKSPACE_ANONYMOUS_REFUSED` from the door.
 
 ## Refusal codes
 
-- `WORKSPACE_ANONYMOUS_REFUSED`: the anonymous principal asked for an exec operation.
+- `WORKSPACE_ANONYMOUS_REFUSED`: the anonymous principal asked the door for a workspace operation.
 - `CAPABILITY_ABSENT`: the demo source has no terminal, task or port.
 - `SHELL_CAPABILITY_ABSENT`: a direct call to an absent capability. The journey expects the fallback instead.
 

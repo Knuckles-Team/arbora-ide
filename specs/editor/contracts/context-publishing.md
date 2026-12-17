@@ -11,16 +11,17 @@ The editor calls `workspace.context.set` with one `WorkspaceContext` record, at 
 
 | Field | Type | Bound |
 |---|---|---|
-| `schema_version` | string | one known major |
+| `schema_version` | integer | one known major, 1 |
 | `workspace_id` | string | required |
 | `active_file` | path or null | withheld for a secret-looking path |
 | `selection` | text, range or null | text 8 KiB at most |
 | `cursor` | line and column | required with `active_file` |
 | `dirty` | boolean | required |
 | `open_files` | list of paths | 200 entries at most |
-| `diagnostics_count` | counts per severity | required |
+| `diagnostics_count` | `errors`, `warnings`, `info` | required |
 | `trust` | `Untrusted` or `Trusted` | required |
 | `task_status` | list of task states | 20 entries at most |
+| `digest` | text | SHA-256 of the other fields; the agent request carries it |
 
 The whole record stays at 16 KiB or less. The door stores the record for 60 s and answers `workspace.context.get` to the person and to agents with the same rights.
 

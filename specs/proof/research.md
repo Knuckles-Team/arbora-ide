@@ -20,8 +20,8 @@ Governing spec: [spec.md](spec.md).
 
 - A-1: The pinned public project stays fetchable at its revision. Status: decided D-1. Decision: the lock holds the URL and the 40 character revision, and a failed fetch fails the journey with the fetch error.
 - A-2: A device farm or an emulator can run the phone app in CI. Status: decided D-2. Decision: `e2e/parity/hosts/phone.ts` starts whichever the CI job configures; to verify when the phone host row lands.
-- A-3: The stage labels of the registry order the work. Status: decided D-3. Decision: a journey step that needs a later-stage row waits for that row, and a journey step that needs a later-stage row stays disabled until that row lands.
-- A-4: The debug step of the Python journey needs the debug adapter channel. Status: decided D-4. Decision: S1 asserts the breakpoint is set and kept; the step-over assertion is added when the debug rows land at S4.
+- A-3: The stage labels of the registry order the work. Status: decided D-3. Decision: no row depends on a later stage. A journey step that needs a later-stage row moves to a row of that stage.
+- A-4: The debug step of the Python journey needs the debug adapter channel. Status: decided D-4. Decision: the breakpoint and the step assertions both wait for the debug rows at S4, so no S1 row asserts a breakpoint.
 - A-5: The host starters can run headless. Status: decided D-5. Decision: each starter documents its run mode in `e2e/parity/hosts/types.ts`.
 
 ## Decisions
@@ -29,9 +29,9 @@ Governing spec: [spec.md](spec.md).
 - D-1: Pin every fixture by a 40 character revision in one lock file. The one project that is not ours is named only there.
 - D-2: One parity script runs on all hosts. A host declares its capabilities and the script checks the fallback of each absent one.
 - D-3: The journeys are the program acceptance. A defect found by a journey is filed against the owning row in the owning repository.
-- D-4: The Python journey splits the debugger assertion by stage.
+- D-4: The Python journey leaves the debugger assertions to S4.
 - D-5: Artifacts never hold a credential. A fixture builds credential strings at run time and the harness scans artifacts.
-- D-6: Keep the registry stage labels. A journey step that needs a later-stage workspace connector row stays disabled until that row lands. The registry owner may restage `IDE-PROOF-R001.1` to `IDE-PROOF-R001.4` to S2.
+- D-6: Restage by the orchestrator decision 4. The game journey is S2. The S1 journeys prove terminal builds, diagnostics and the review flow. `IDE-PROOF-R001.8` holds the S2 check runs and the port preview.
 
 ## Gap sweep
 
@@ -47,8 +47,8 @@ Governing spec: [spec.md](spec.md).
 
 ## Contradictions
 
-- same-repo: C-1 The registry stage of `IDE-PROOF-R001.1` to `IDE-PROOF-R001.4` is S1, but the preview and check-run steps need workspace connector rows that the registry stages at S2 (ports, tasks and test results). Resolution: decided D-6.
-- cross-repo-index: C-2 `IDE-PROOF-R001.3` names a breakpoint, and the debug rows of the editor family are S4. Resolution: decided D-4.
+- same-repo: C-1 The preview and check-run steps need workspace connector rows at S2 (ports, tasks and test results). Resolution: decided D-6 moves them to S2 rows.
+- cross-repo-index: C-2 `IDE-PROOF-R001.3` named a breakpoint, and the debug rows of the editor family are S4. Resolution: decided D-4.
 - constitution: none found; the proof keeps article R-II through the parity row.
 - ecosystem-boundaries: none found; the proof drives the IDE page and routes every defect to the owning repository.
 
@@ -63,5 +63,11 @@ Governing spec: [spec.md](spec.md).
 ## Review
 
 - Author: spec author agent for the package and proof families
-- Reviewer: pending-cross-review
-- R-1: The journeys need the S2 rows for preview and check runs but carry the label S1. Closed by: decided D-6
+- Reviewer: reviewer-arbora-ide
+- R-1: The journeys need the S2 rows for preview and check runs but carry the label S1. Closed by: IDE-PROOF-R001.1 (now S2), IDE-PROOF-R001.8 (new S2 row) and decided D-6.
+- R-2: R001.3 asserted a breakpoint at S1, but the debug rows are S4. Closed by: IDE-PROOF-R001.3 and decided D-4.
+- R-3: S1 journeys lacked the review flow and the terminal panel of decision 4. Closed by: IDE-PROOF-R001.2, R001.3, R001.4 and R001.5.
+- R-4: R001.7 expected `WORKSPACE_ANONYMOUS_REFUSED` from a sandbox that sends no call. Closed by: IDE-PROOF-R001.7 and `contracts/host-acceptance.md`.
+- R-5: No row started the door, so the journeys could not reach the host. Closed by: IDE-PROOF-R001 (`e2e/harness/door.ts`).
+- R-6: R001.3 refused nothing although it checks `ENVIRONMENT_UNRESOLVED`. Closed by: IDE-PROOF-R001.3 (a fixture that cannot resolve).
+- R-7: R001.6 omitted the check-run and review rows it uses. Closed by: IDE-PROOF-R001.6.

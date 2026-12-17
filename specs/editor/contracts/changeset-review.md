@@ -8,6 +8,7 @@ Provider: arbora ARBORA-OPS-R995.1
 Consumer: arbora-ide IDE-EDITOR-R003.1
 Consumer: arbora-ide IDE-EDITOR-R003.2
 Consumer: arbora-ide IDE-EDITOR-R003.4
+Consumer: arbora-ide IDE-EDITOR-R003.5
 Consumer: arbora-ide IDE-EDITOR-R006.2
 
 ## Wire shape
@@ -16,13 +17,14 @@ The editor calls served operations of the door with `invoke(op, params)`. Each a
 
 | Operation | Params | Answer |
 |---|---|---|
-| `workspace.changeset.get` | `workspace_id`, `draft_id` | `DraftChangeset`: `draft_id`, `base_revision`, `author` (principal and kind `person` or `agent_run`), `reason`, `spec_rows`, `hunks` |
+| `workspace.changeset.list` | `workspace_id` | at most 100 `DraftChangeset` summaries of the caller with `hunks` empty and `hunk_count` set; no path or line text |
+| `workspace.changeset.get` | `workspace_id`, `draft_id` | `DraftChangeset` of `IDE-PACKAGE-R002.1`: `id`, `base_revision`, `author` (`kind` `person` or `agent`, and `id`), `reason`, `spec_rows`, `hunk_count`, `hunks` |
 | `workspace.changeset.impact` | `workspace_id`, `draft_id` | callers, covering tests, spec rows touched and the selected gates; the engine runs no gate |
 | `workspace.changeset.propose` | `workspace_id`, `base_revision`, `files` (path, hunks), `reason`, idempotency key | `DraftChangeset` with kind `person` for a person draft |
-| `workspace.changeset.accept_hunks` | `workspace_id`, `draft_id`, `hunk_ids`, `draft_revision` | first a preview with `plan_ref`; after resend with `plan_ref` and `execute=true`, the applied changeset id and the remaining hunks |
+| `workspace.changeset.accept_hunks` | `workspace_id`, `draft_id`, `hunk_ids`, `draft_revision` | first a `PlanPreview`; after the resend with `plan_ref` and `execute: true`, the applied changeset id and the remaining hunks |
 | `workspace.changeset.discard` | `workspace_id`, `draft_id` | the discarded draft |
 
-A `Hunk` holds `hunk_id`, `path`, `old_range`, `new_range`, `lines`, `state` and `base_revision`. A draft holds at most 200 files. The editor sends at most one accept request per user action.
+A `Hunk` is the closed record of `IDE-PACKAGE-R002.1`: `id`, `path`, `old_start`, `old_lines`, `new_start`, `new_lines`, `patch` and `state`. A draft holds at most 200 files. The editor sends at most one accept request per user action.
 
 ## Refusal codes
 
@@ -32,7 +34,7 @@ A `Hunk` holds `hunk_id`, `path`, `old_range`, `new_range`, `lines`, `state` and
 - `FILE_CONFLICT`: a line merge finds overlapping changes in a person draft.
 - `WORKSPACE_FORBIDDEN`: the caller lacks `workspace:write`.
 
-The editor shows one worded state for each code and never retries an accept on its own.
+The editor shows one worded state for each code and never retries an accept on its own. The `list` answer feeds the `review` event of `IDE-EDITOR-R003.5`.
 
 ## Authoritative types
 

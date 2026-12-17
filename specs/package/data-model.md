@@ -38,7 +38,7 @@ Lifecycle: `channel`, row `IDE-PACKAGE-R002.2`. One transition function in `src/
 
 Initial: Connecting.
 Terminal: Closed.
-Refusal: `CHANNEL_RESUME_EXPIRED` for the edge Resuming on ResumeExpired; `CHANNEL_KIND_UNKNOWN` and `CHANNEL_MESSAGE_TOO_LARGE` refuse before a state change.
-Illegal pairs: Connecting with Resumed, ResumeExpired or Revoked; Open with Opened, Refused, Resumed or ResumeExpired; Resuming with Opened or Refused; Closed with every event (Opened, Refused, Dropped, Resumed, ResumeExpired, Revoked, Close). An illegal pair keeps the state and raises an error in tests.
+Refusal: `CHANNEL_STATE_ILLEGAL` for an illegal pair; `CHANNEL_RESUME_EXPIRED` for the edge Resuming on ResumeExpired; `CHANNEL_KIND_UNKNOWN` and `CHANNEL_MESSAGE_TOO_LARGE` refuse before a state change.
+Illegal pairs: Connecting with Resumed, ResumeExpired or Revoked; Open with Opened, Refused, Resumed or ResumeExpired; Resuming with Opened or Refused; Closed with every event (Opened, Refused, Dropped, Resumed, ResumeExpired, Revoked, Close). An illegal pair keeps the state and refuses `CHANNEL_STATE_ILLEGAL`.
 
 Backoff in Resuming starts at 250 ms, doubles to 8000 ms and adds 20 percent jitter. The resume window is `resume_window_ms` of the `ChannelOpen` record, default 60000 ms.

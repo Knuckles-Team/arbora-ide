@@ -89,7 +89,7 @@ Sources:
 - D-5: The durable store is a shell capability with a declared fallback.
 - D-6: Report parsing stays on the workspace host.
 - D-7: The graph provider operations enter `operations.json` with their row.
-- D-8: Two package-local codes extend the taxonomy.
+- D-8: Two package-local codes extend the taxonomy, and the orchestrator decision 3 adds five codes that other rows emit. The package emits `CHANNEL_STATE_ILLEGAL`.
 - D-9: Pin every runtime part exactly and register its licence, because a major version can change a licence.
 - D-10: The embed page forbids network access with `connect-src 'none'`. The injected transport is the only way out.
 
@@ -125,5 +125,20 @@ Sources:
 ## Review
 
 - Author: spec author agent for the package and proof families
-- Reviewer: pending-cross-review
-- R-1: The registry stage of `IDE-PACKAGE-R001.6` is S2 while axil is the S2 consumer; confirm the embed artifact is needed in S1 by overstory. Closed by: IDE-PACKAGE-R001.6
+- Reviewer: reviewer-arbora-ide
+- R-1: The registry stage of `IDE-PACKAGE-R001.6` is S2 while axil is the S2 consumer; confirm the embed artifact is needed in S1 by overstory. Closed by: IDE-PACKAGE-R001.6 (overstory imports the npm entry points and needs no vendored embed).
+- R-2: `IDE-PACKAGE-R001.4` ran the handshake of `R003.4` while `R003.4` depends on `R001.4`, a dependency cycle. Closed by: IDE-PACKAGE-R001.4 (the handshake is added by `R003.4` before the source call).
+- R-3: The handle lacked the events and actions that axil and understory rows use: `detach`, `confirm`, `review.open`, `panel.show`, `platform.update`, and an inbound connectivity report. Closed by: IDE-PACKAGE-R001.2 and `contracts/host-embedding.md`.
+- R-4: The `context` event carried no `request` field for `IDE-EDITOR-R004.2`. Closed by: IDE-PACKAGE-R001.2 (`AgentRequest`).
+- R-5: The embed page did not publish events or the handle to a host script, so no host could reach `review` or `dispatch`. Closed by: IDE-PACKAGE-R001.4 (`arbora-ide:<event>` events and `window.arboraIde`).
+- R-6: The operation list lacked `workspace.changeset.list` (decision D-7.5), so 43 became 44. Closed by: IDE-PACKAGE-R002.1.
+- R-7: The route was `/api/v1/workspace/{id}/channel/{kind}` and the one-use ticket was missing (decision 2). Closed by: `contracts/workspace-source.md` (plural route, `channel_id` ticket, secret-bearing kinds).
+- R-8: `PATH_ESCAPES_ROOT` contradicts the canonical `PATH_ESCAPE` (decision 1). Closed by: `contracts/workspace-source.md`.
+- R-9: The new codes of decision 3 had no mapping or emitter. Closed by: IDE-PACKAGE-R002.4 (54 mapped codes and a fallback) and IDE-PACKAGE-R002.2 (`CHANNEL_STATE_ILLEGAL`).
+- R-10: Codes the door emits for workspace reads (`SCOPE_REQUIRED`, `CONFIRMATION_REQUIRED`) and `OP_NOT_ALLOWED` had no worded state. Closed by: IDE-PACKAGE-R002.4.
+- R-11: The contract said the host resolves plan previews, but the editor and axil resend with `plan_ref`. Closed by: `contracts/workspace-source.md` (`PlanPreview`; the page resends after approval) and IDE-PACKAGE-R002.1.
+- R-12: Record fields differed from the workspace host data model (`rev`, `mtime_ns`, `if_match`, `diagnostics_count`, presence kind `agent_run`). Closed by: `contracts/workspace-source.md` and the editor contracts; the host model wins. Open: the arbora reviewer must confirm the pass-through names.
+- R-13: `workspace.demo.get` has no package caller, because the demo source is in memory. Open: arbora and the orchestrator decide whether to drop the operation or give it a caller.
+- R-14: The call-site path `src/ide/workbench.ts` contradicted the editor path. Closed by: IDE-PACKAGE-R001.2.
+- R-15: `registerViewer` had no entry in `MountOptions`. Closed by: IDE-PACKAGE-R001.2 (`viewers`) and IDE-EDITOR-R001.4.
+- Facts checked: the web editor FAQ answers No to mobile browser support, and the chosen core lists native selection on phones (both read on 2026-12-17). The bundle size and licence pins stay unverified until the gates run.

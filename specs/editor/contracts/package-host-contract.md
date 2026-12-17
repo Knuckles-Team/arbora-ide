@@ -17,9 +17,12 @@ Consumer: arbora-ide IDE-EDITOR-R001.1
 Consumer: arbora-ide IDE-EDITOR-R001.4
 Consumer: arbora-ide IDE-EDITOR-R001.5
 Consumer: arbora-ide IDE-EDITOR-R001.6
+Consumer: arbora-ide IDE-EDITOR-R001.7
+Consumer: arbora-ide IDE-EDITOR-R001.8
 Consumer: arbora-ide IDE-EDITOR-R002.1
 Consumer: arbora-ide IDE-EDITOR-R002.3
 Consumer: arbora-ide IDE-EDITOR-R003.1
+Consumer: arbora-ide IDE-EDITOR-R003.5
 Consumer: arbora-ide IDE-EDITOR-R004.1
 Consumer: arbora-ide IDE-EDITOR-R004.2
 Consumer: arbora-ide IDE-EDITOR-R005.1
@@ -38,7 +41,7 @@ Consumer: arbora-ide IDE-EDITOR-R010
 
 | Package surface | Used by the editor as |
 |---|---|
-| `mountIde(container, options): IdeHandle` and its events `context`, `dirty`, `review`, `connection` | the one entry; the editor emits the events and reads `source`, `shell`, `layout` and `keymap` |
+| `mountIde(container, options): IdeHandle`, its events `context`, `dirty`, `review`, `connection`, `detach` and `confirm`, and its actions | the one entry; the editor emits the events, applies the actions and reads `source`, `shell`, `layout`, `keymap`, `platform` and `viewers` |
 | `WorkspaceSource` with one typed method per served operation | every read and write; the editor adds no network code |
 | `Channel` with `send`, `onMessage`, `resume(fromSeq)` and `close` | the `watch`, `lsp`, `dap`, `collab` and `presence` streams |
 | `ShellBridge` capabilities `keyRow`, `durableStore`, `biometric`, `voice`, `share`, `filePicker`, `clipboard` | the touch layer and the offline store; an absent capability uses its one declared fallback |
@@ -46,7 +49,7 @@ Consumer: arbora-ide IDE-EDITOR-R010
 | `FileStore` with the providers `host` and `graph` | the file model; the editor adds the `device` provider |
 | The embed page and the build digest | the served journey and the budget gates |
 
-One addition crosses the seam: the `context` event payload gains a `request` field for agent requests (`IDE-EDITOR-R004.2`). The package author adds it to `IDE-PACKAGE-R001.2`.
+The `context` event payload holds an optional `request` for agent requests (`IDE-EDITOR-R004.2`). `IDE-PACKAGE-R001.2` lists it with the `AgentRequest` type.
 
 ## Refusal codes
 

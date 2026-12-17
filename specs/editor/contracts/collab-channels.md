@@ -9,7 +9,7 @@ Consumer: arbora-ide IDE-EDITOR-R008.2
 
 ## Wire shape
 
-The editor calls `openChannel('presence', params)` for cursors and `openChannel('collab', params)` for document updates. Both need `workspace:read` or `workspace:write` and no trust. A `presence` frame holds the principal id, the principal kind (`person` or `agent_run`), the file path, the cursor and the selection range. The editor sends its own frame at most every 100 ms. A `collab` frame holds one binary update of the shared document type and a sequence number. A frame stays at 1 MiB or less.
+The editor calls `openChannel('presence', params)` for cursors and `openChannel('collab', params)` for document updates. `presence` needs `workspace:read` and `collab` needs `workspace:write`. Neither needs trust. A `presence` frame holds the principal id, the principal kind (`person` or `agent`), the file path, the cursor and the selection range. The editor sends its own frame at most every 100 ms. A `collab` frame holds one binary update of the shared document type and a sequence number. A frame stays at 1 MiB or less.
 
 The host saves a shared document to the file with the revision it holds. A save that finds a changed file returns `FILE_CONFLICT` to every editor of that document. An agent principal cannot open a `collab` channel for writing.
 

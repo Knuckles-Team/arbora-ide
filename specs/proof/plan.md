@@ -16,7 +16,7 @@ One scripted browser journey per project kind drives the IDE page against a real
 - **Project Type**: end-to-end test suite inside the package repository.
 - **Performance Goals**: each project journey ends in 900 s or less; a preview reloads within 5000 ms of a save; a diagnostic appears within 10 s.
 - **Constraints**: no credential in any artifact; every fixture pinned by a 40 character revision; the public project has a permissive licence.
-- **Scale/Scope**: five project journeys, one parity journey on three hosts, one sandbox journey.
+- **Scale/Scope**: five project journeys, one S2 journey for check runs and preview, one parity journey on three hosts, one sandbox journey.
 
 ## Constitution Check
 

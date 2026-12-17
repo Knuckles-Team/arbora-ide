@@ -1,6 +1,6 @@
 # IDE-PROOF — Proof across project kinds
 
-Owner: ide-arbora-ide. Cross-repo IDs: `ARBORA-OPS-R995.2`, `ARBORA-OPS-R995.4`, `CONN-WORKSPACE-CONNECTOR-HOST-R001.3`, `CONN-WORKSPACE-CONNECTOR-HOST-R001.4`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R001`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002`, `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7`, `UNDERSTORY-SURFACES-R020.10`.
+Owner: ide-arbora-ide. Cross-repo IDs: `ARBORA-OPS-R995.2`, `ARBORA-OPS-R995.4`, `CONN-WORKSPACE-CONNECTOR-HOST-R001.3`, `CONN-WORKSPACE-CONNECTOR-HOST-R001.4`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R001`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R002`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R004`, `CONN-WORKSPACE-CONNECTOR-PROCESSES-R005`, `CONN-WORKSPACE-CONNECTOR-HOST-R001.5`, `ARBORA-OPS-R995.7`, `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7`, `UNDERSTORY-SURFACES-R020.10`.
 Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
@@ -31,8 +31,8 @@ A maintainer runs the journey for a game, a Rust crate, a Python connector, a we
 
 **Acceptance Scenarios**:
 
-1. **Given** the pinned checkout of the game, **When** the journey runs, **Then** install, dev server, port preview, edit with reload and unit tests pass.
-2. **Given** the pinned checkout of a Rust crate on a build host, **When** an error is injected, **Then** the Problems panel lists it within 10 s and the test run appears as a check run.
+1. **Given** the pinned checkout of the game, **When** the stage S2 journey runs, **Then** install, dev server, port preview, edit with reload and unit tests pass.
+2. **Given** the pinned checkout of a Rust crate on a build host, **When** an error is injected, **Then** the Problems panel lists it within 10 s and the terminal test run exits 0.
 3. **Given** a lock entry with a short revision, **When** the lock test runs, **Then** it fails.
 
 ### User Story 2 - A release manager proves the same journey in three hosts (Priority: P1)
@@ -49,7 +49,8 @@ An anonymous visitor opens the same page and reads the labelled demo workspace. 
 
 **Acceptance Scenarios**:
 
-1. **Given** the anonymous sandbox, **When** a visitor asks for a terminal, **Then** the page shows `WORKSPACE_ANONYMOUS_REFUSED` and no process starts.
+1. **Given** the anonymous sandbox, **When** a visitor asks for a terminal, **Then** the page shows `CAPABILITY_ABSENT` and no process starts.
+2. **Given** the same page without the sandbox flag, **When** an anonymous visitor opens it, **Then** the page shows `WORKSPACE_ANONYMOUS_REFUSED`.
 
 ### Edge Cases
 
@@ -60,19 +61,19 @@ An anonymous visitor opens the same page and reads the labelled demo workspace. 
 
 ## Requirements
 
-- **FR-001**: Each project kind builds, shows problems and runs tests through the IDE. Rows: `IDE-PROOF-R001`, `IDE-PROOF-R001.1`, `IDE-PROOF-R001.2`, `IDE-PROOF-R001.3`, `IDE-PROOF-R001.4`, `IDE-PROOF-R001.5`.
+- **FR-001**: Each project kind builds, shows problems and runs tests through the IDE. Rows: `IDE-PROOF-R001`, `IDE-PROOF-R001.1`, `IDE-PROOF-R001.2`, `IDE-PROOF-R001.3`, `IDE-PROOF-R001.4`, `IDE-PROOF-R001.5`, `IDE-PROOF-R001.8`.
 - **FR-002**: The same journey passes in three hosts. Rows: `IDE-PROOF-R001.6`.
 - **FR-003**: The anonymous sandbox opens the demo and refuses exec requests. Rows: `IDE-PROOF-R001.7`.
 
 ## Success Criteria
 
-- **SC-001**: Five project journeys pass, and each ends within 900 s. Rows: `IDE-PROOF-R001.1`, `IDE-PROOF-R001.2`, `IDE-PROOF-R001.3`, `IDE-PROOF-R001.4`, `IDE-PROOF-R001.5`.
+- **SC-001**: Five project journeys pass, and each ends within 900 s. Rows: `IDE-PROOF-R001.1`, `IDE-PROOF-R001.2`, `IDE-PROOF-R001.3`, `IDE-PROOF-R001.4`, `IDE-PROOF-R001.5`, `IDE-PROOF-R001.8`.
 - **SC-002**: The parity journey passes in 3 of 3 hosts. Rows: `IDE-PROOF-R001.6`.
-- **SC-003**: The sandbox journey shows 3 of 3 worded refusals and 0 process starts. Rows: `IDE-PROOF-R001.7`.
+- **SC-003**: The sandbox journey shows 3 of 3 worded refusals, the anonymous refusal without the flag and 0 process starts. Rows: `IDE-PROOF-R001.7`.
 
 ## Assumptions
 
 - A workspace host runs in a container in CI, and a second location stands in for the build host.
 - The pinned revisions in `e2e/projects.lock` stay fetchable.
 - A device farm or an emulator runs the phone host.
-- The stage labels order the work. A journey step that needs a later-stage row waits for that row.
+- The stage labels order the work. No row depends on a later stage, so S1 journeys use the terminal and S2 adds check runs and preview.

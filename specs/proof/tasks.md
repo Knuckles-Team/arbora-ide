@@ -10,3 +10,4 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T006 [US3] IDE-PROOF-R001.7 Write the sandbox starter and the refusal journey.
 - [ ] T007 [US2] IDE-PROOF-R001.6 Write the parity script, the three host starters and the capability report.
 - [ ] T008 [US1] IDE-PROOF-R001 Close the rollup: five project journeys, host parity and the anonymous sandbox.
+- [ ] T009 [US1] IDE-PROOF-R001.8 Write the S2 journey for check runs, port preview and build cache reuse.

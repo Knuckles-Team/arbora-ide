@@ -1,6 +1,6 @@
 # IDE-EDITOR — Editor
 
-Owner: arbora-ide. Cross-repo IDs: MEDULLA-SCM-R020.2, MEDULLA-SCM-R020.3, ARBORA-OPS-R995.1, ARBORA-OPS-R995.5, CONN-WORKSPACE-CONNECTOR-HOST-R002.2, CONN-WORKSPACE-CONNECTOR-HOST-R003.1, CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2, CONN-WORKSPACE-CONNECTOR-PROCESSES-R003.1.
+Owner: arbora-ide. Cross-repo IDs: MEDULLA-SCM-R020.2, MEDULLA-SCM-R020.3, ARBORA-OPS-R995.1, ARBORA-OPS-R995.5, CONN-WORKSPACE-CONNECTOR-HOST-R002.2, CONN-WORKSPACE-CONNECTOR-HOST-R003.1, CONN-WORKSPACE-CONNECTOR-PROCESSES-R002.2, CONN-WORKSPACE-CONNECTOR-PROCESSES-R003.1, CONN-WORKSPACE-CONNECTOR-PROCESSES-R001.
 
 ## Delivery mapping
 
@@ -66,10 +66,10 @@ Several people see each other's cursors and edit one buffer. An agent never join
 
 ## Requirements
 
-- **FR-001**: The editor opens, edits, saves and merges files with revision checks, and shows the workbench layout. Rows: `IDE-EDITOR-R001`, `IDE-EDITOR-R001.1`, `IDE-EDITOR-R001.6`.
+- **FR-001**: The editor opens, edits, saves and merges files with revision checks, and shows the workbench layout. Rows: `IDE-EDITOR-R001`, `IDE-EDITOR-R001.1`, `IDE-EDITOR-R001.6`, `IDE-EDITOR-R001.7`, `IDE-EDITOR-R001.8`.
 - **FR-002**: The editor offers editing features, syntax, viewers and commands in every host. Rows: `IDE-EDITOR-R001.2`, `IDE-EDITOR-R001.3`, `IDE-EDITOR-R001.4`, `IDE-EDITOR-R001.5`.
 - **FR-003**: The editor shows language intelligence, problems, debugging and tests over admitted channels. Rows: `IDE-EDITOR-R002`, `IDE-EDITOR-R002.1`, `IDE-EDITOR-R002.2`, `IDE-EDITOR-R002.3`, `IDE-EDITOR-R002.4`.
-- **FR-004**: The editor reviews draft changesets per hunk and writes only through accept. Rows: `IDE-EDITOR-R003`, `IDE-EDITOR-R003.1`, `IDE-EDITOR-R003.2`, `IDE-EDITOR-R003.3`, `IDE-EDITOR-R003.4`.
+- **FR-004**: The editor reviews draft changesets per hunk and writes only through accept. Rows: `IDE-EDITOR-R003`, `IDE-EDITOR-R003.1`, `IDE-EDITOR-R003.2`, `IDE-EDITOR-R003.3`, `IDE-EDITOR-R003.4`, `IDE-EDITOR-R003.5`.
 - **FR-005**: The editor publishes bounded workspace context to the assistant and turns answers into drafts. Rows: `IDE-EDITOR-R004`, `IDE-EDITOR-R004.1`, `IDE-EDITOR-R004.2`.
 - **FR-006**: The editor works on a phone with a compact layout, a key row, gestures and voice. Rows: `IDE-EDITOR-R005`, `IDE-EDITOR-R005.1`, `IDE-EDITOR-R005.2`, `IDE-EDITOR-R005.3`, `IDE-EDITOR-R005.4`, `IDE-EDITOR-R005.5`.
 - **FR-007**: The editor keeps edits offline and merges them after reconnect. Rows: `IDE-EDITOR-R006`, `IDE-EDITOR-R006.1`, `IDE-EDITOR-R006.2`, `IDE-EDITOR-R006.3`.

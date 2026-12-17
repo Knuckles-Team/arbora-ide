@@ -33,3 +33,6 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T029 [US4] IDE-EDITOR-R006.3 Write the device provider and its local commit and push.
 - [ ] T030 [US5] IDE-EDITOR-R008.1 Write the presence layer and its throttle.
 - [ ] T031 [US5] IDE-EDITOR-R008.2 Write the collab binding and the agent join refusal.
+- [ ] T032 [US1] IDE-EDITOR-R001.7 Write the terminal panel, its session wrapper and the refusal states.
+- [ ] T033 [US1] IDE-EDITOR-R001.8 Write the detach action, the `detach` event and `panel.show`.
+- [ ] T034 [US3] IDE-EDITOR-R003.5 Write the draft watcher, the `review` event and `review.open`.

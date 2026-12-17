@@ -92,10 +92,10 @@ A person works in a workspace with secret files. No credential or secret content
 
 ## Success Criteria
 
-- **SC-001**: Every one of the seven `exports` subpaths resolves after the build and a tenth path fails. Rows: `IDE-PACKAGE-R001.1`.
+- **SC-001**: Every one of the seven `exports` subpaths resolves after the build and an unlisted path fails. Rows: `IDE-PACKAGE-R001.1`.
 - **SC-002**: The embed page shows the demo within 2000 ms of load when no host exists. Rows: `IDE-PACKAGE-R001.4`.
 - **SC-003**: A dropped channel resumes with no lost and no repeated frame, and the machine has a test for each edge. Rows: `IDE-PACKAGE-R002.2`.
-- **SC-004**: All 46 refusal codes map to a worded state of 20 words or fewer, and no credential-shaped string appears in any message. Rows: `IDE-PACKAGE-R002.4`.
+- **SC-004**: All 54 refusal codes map to a worded state of 20 words or fewer, and no credential-shaped string appears in any message. Rows: `IDE-PACKAGE-R002.4`.
 - **SC-005**: Each of the seven shell capabilities has one declared fallback, proven with an empty bridge. Rows: `IDE-PACKAGE-R003.3`.
 
 ## Assumptions

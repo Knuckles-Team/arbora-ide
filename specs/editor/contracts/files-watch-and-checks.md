@@ -21,19 +21,19 @@ Consumer: arbora-ide IDE-EDITOR-R007.3
 | Operation or channel | Params | Answer |
 |---|---|---|
 | `workspace.files.list` | `workspace_id`, `path`, `cursor` | `FileEntry` page of 1000 entries and a `next_cursor` |
-| `workspace.files.read` | `workspace_id`, `path`, optional byte range | `FileRead`: bytes, `revision`, `binary`, `size` |
-| `workspace.files.write` | `workspace_id`, `path`, bytes, `If-Match` revision, idempotency key | `FileWriteResult` with the new `revision` |
+| `workspace.files.read` | `workspace_id`, `path`, `offset`, `length` | `FileRead` of `IDE-PACKAGE-R002.1`: `content`, `encoding`, `rev`, `binary`, `next_offset` |
+| `workspace.files.write` | `workspace_id`, `path`, `content`, `if_match` revision, `idempotency_key` | `FileWriteResult` with the new `rev` |
 | `workspace.search.text` | `workspace_id`, `query`, `regex`, `case`, `globs` | a page of 200 matches; the stream ends at 10000 matches or 5 s |
 | `workspace.checks.list` | `workspace_id`, optional `kind` | `CheckRun` records of kind `gate`, `task` or `test`, with results |
 | channel `watch` | `workspace_id`, one open directory | events coalesced over 50 ms, with a sequence number |
 
-The editor opens one `watch` channel per open directory and closes it on collapse. It never watches the whole tree. A write that carries a stale revision returns `FILE_CONFLICT`. The host answers a read over 10 MiB with a flag for read-only virtual mode. A read over 100 MiB returns `FILE_TOO_LARGE`. The first page of a 100000-entry directory takes 300 ms or less at the host.
+The editor opens one `watch` channel per open directory and closes it on collapse. It never watches the whole tree. A write that carries a stale revision returns `FILE_CONFLICT`. A file over 10 MiB reads by range only, and the editor opens it read-only and virtualized. A read over 100 MiB returns `FILE_TOO_LARGE`. The first page of a 100000-entry directory takes 300 ms or less at the host.
 
 ## Refusal codes
 
-- `FILE_CONFLICT`: the revision is stale. The answer carries the current revision.
+- `FILE_CONFLICT`: the revision is stale. The answer carries the current `rev`.
 - `FILE_NOT_FOUND`: the path does not exist.
-- `PATH_ESCAPES_ROOT`: the path leaves the workspace root.
+- `PATH_ESCAPE`: the path leaves the workspace root.
 - `FILE_TOO_LARGE`: the file exceeds 100 MiB.
 - `SEARCH_LIMIT`: the search reached 10000 matches or 5 s.
 - `WATCH_OVERFLOW`: events were dropped. The host sends a rescan event and the editor lists the directory again.

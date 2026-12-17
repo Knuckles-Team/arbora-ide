@@ -20,7 +20,7 @@
 - A-4: The 44 CSS px touch target and the 24 CSS px WCAG 2.2 minimum are the right limits. Status: decided D-4. Decision: use 44 CSS px. The platform guidance of 44 pt and 48 dp exceeds the 24 px criterion.
 - A-5: A phone web view may evict web storage. Status: decided D-5. Decision: the offline store uses the shell durable store only, and the layout store uses it with a browser-storage fallback.
 - A-6: No operation lists file names across a whole workspace. Status: decided D-6. Decision: quick open ranks recent files and loaded pages. A file-name index is a non-goal of this spec.
-- A-7: The context event can carry an agent request. Status: decided D-7. Decision: `IDE-EDITOR-R004.2` adds one `request` field to the `context` event payload. `IDE-PACKAGE-R001.2` lists the event without the field, so the package author must add it.
+- A-7: The context event can carry an agent request. Status: decided D-7. Decision: `IDE-EDITOR-R004.2` adds one `request` field to the `context` event payload. `IDE-PACKAGE-R001.2` now lists it with the `AgentRequest` type.
 - A-8: Result files in the static analysis interchange format and in JUnit XML reach the editor as `CheckRun` records. Status: decided D-8. Decision: the editor never parses a result file; the host builds the records (`CONN-WORKSPACE-CONNECTOR-PROCESSES-R004.3`).
 - A-9: The reference laptop and reference phone are fixed configurations. Status: decided D-9. Decision: `e2e/reference-devices.json` (planned) lists them, and the gate refuses a run on another machine class.
 
@@ -53,7 +53,7 @@ Sources, by number: 1 https://codemirror.net/ , 2 https://github.com/microsoft/m
 ## Contradictions
 
 - same-repo: none found. The stage tags follow the dependency direction S1 to S4. No row of an earlier stage depends on a later row.
-- cross-repo-index: C-1 `IDE-PACKAGE-R001.2` lists the handle events without a request field. Resolution: decided D-7. The package author adds the field. Row names are not duplicated: `pipelines-hook spec-id-index` is not reachable from this checkout, so the check used `grep` over the sibling worktrees.
+- cross-repo-index: C-1 `IDE-PACKAGE-R001.2` listed the handle events without a request field. Resolution: decided D-7. The package row now holds the field. Row names are not duplicated: `pipelines-hook spec-id-index` is not reachable from this checkout, so the check used `grep` over the sibling worktrees.
 - constitution: none found. Article R-VIII holds because no row swaps in the demo source on a failed read.
 - ecosystem-boundaries: none found. The editor owns no operation, no channel server, no changeset logic and no process; each seam sits in a contract file.
 
@@ -70,5 +70,19 @@ Sources, by number: 1 https://codemirror.net/ , 2 https://github.com/microsoft/m
 ## Review
 
 - Author: spec author for the editor family
-- Reviewer: pending-cross-review
-- R-1: Cross-review of the stage tags and the cross-repo cites is pending. Closed by: IDE-EDITOR-R009
+- Reviewer: reviewer-arbora-ide
+- R-1: Cross-review of the stage tags and the cross-repo cites. Closed by: IDE-EDITOR-R009 and the findings below.
+- R-2: `PATH_ESCAPES_ROOT` contradicts the canonical `PATH_ESCAPE`. Closed by: IDE-EDITOR-R001.1, IDE-EDITOR-R001.6 and `contracts/files-watch-and-checks.md`.
+- R-3: Adapter names (`core.ts`, `merge.ts`, `lsp.ts`, `parser.ts`) contradicted the four adapters of IDE-PACKAGE-R001.5. Closed by: IDE-EDITOR-R001.1, R001.2, R001.3 and R002.1.
+- R-4: The terminal adapter had no editor row and no caller. Closed by: IDE-EDITOR-R001.7.
+- R-5: The `review` event, `review.open` and `workspace.changeset.list` had no row that raises or reads them. Closed by: IDE-EDITOR-R003.5.
+- R-6: Axil needs the `detach` event and `panel.show`. Closed by: IDE-EDITOR-R001.8.
+- R-7: R002.2 (S1) read check results, which are S2. Closed by: IDE-EDITOR-R002.2 (diagnostics only) and IDE-EDITOR-R002.4 (failed results join Problems).
+- R-8: R010 (S1) ran the S3 refusal `UNAVAILABLE_OFFLINE` and listed three refusals for five. Closed by: IDE-EDITOR-R010 (`WORKSPACE_TRUST_REQUIRED`).
+- R-9: R009 listed `HOST_ORIGIN_REFUSED`, which `mountIde` never emits, and omitted new components. Closed by: IDE-EDITOR-R009.
+- R-10: R002.1 omitted `WORKSPACE_TRUST_REQUIRED` for an `lsp` channel. Closed by: IDE-EDITOR-R002.1.
+- R-11: The accept flow (own plan resend) contradicted the package text and axil's `confirm`. Closed by: IDE-EDITOR-R003.2 and `contracts/changeset-review.md`.
+- R-12: The agent answer to a request had no stated path to the review view. Closed by: IDE-EDITOR-R004.2 (host dispatches `review.open`) and IDE-EDITOR-R003.5.
+- R-13: The hardware keyboard report had no source. Closed by: IDE-EDITOR-R005.3 (`platform.update`). Open: understory has no row that sends it.
+- R-14: Offline start had no input source and `OFFLINE_CONFLICT` had no emitter. Closed by: IDE-EDITOR-R006.1 (`connection.update`) and IDE-EDITOR-R006.2.
+- R-15: Contract shapes differed from the package records (hunk fields, author kind `agent_run`, context fields, collab scope). Closed by: the five editor contract files.

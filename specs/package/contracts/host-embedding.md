@@ -9,6 +9,9 @@ Consumer: axil AXIL-CLIENT-R030.1
 Consumer: axil AXIL-CLIENT-R030.2
 Consumer: understory UNDERSTORY-SURFACES-R020.1
 Consumer: understory UNDERSTORY-SURFACES-R020.3
+Consumer: understory UNDERSTORY-SURFACES-R020.6
+Consumer: axil AXIL-CLIENT-R030.5
+Consumer: axil AXIL-CLIENT-R030.4
 
 The package provides the editor and the embed page. A host consumes both. Overstory mounts the editor in a route with `mountIde`. Axil and Understory load the vendored embed page in a web view and inject the host object.
 
@@ -26,7 +29,7 @@ interface EmbedHost {
   bundleVersion: string;        // package version the host expects, for example "1.2.0"
 }
 interface PlatformInfo {
-  kind: 'web' | 'desktop' | 'phone';
+  kind: 'web' | 'desktop' | 'phone';   // a phone host sets 'phone', never 'mobile'
   os?: string;
   hardwareKeyboard?: boolean;
   reservedShortcuts?: string[];  // chords such as "Mod-k"
@@ -35,6 +38,12 @@ interface PlatformInfo {
 ```
 
 `ArboraTransport` is the type of `contracts/workspace-source.md`. `mountIde(container, { source, shell, layout, keymap })` takes the same `shell`. A host that mounts the editor directly passes `source` built from its own transport.
+
+### Events and actions
+
+The embed page relays each handle event as a bubbling `CustomEvent` named `arbora-ide:<event>` on `window`, with the payload in `detail`. It sets `window.arboraIde = { dispatch, getState }` so the host script can send actions. The events are `context`, `dirty`, `review`, `connection`, `detach` and `confirm` (`IDE-PACKAGE-R001.2` lists the payloads). The actions are `theme`, `panel.show`, `review.open`, `confirm.result`, `platform.update` and `connection.update`.
+
+`confirm` fires before a plan-confirmed write is resent. A host that wants a native dialog calls `preventDefault` on the event and later sends `confirm.result` with the same `id`. Without `preventDefault` the editor shows its own dialog. `platform.update` carries `hardwareKeyboard` when an external keyboard connects or leaves. `connection.update` carries `online`, the network state the host observes. The page never receives a token in any event or action.
 
 ### Theme
 
@@ -88,6 +97,7 @@ The page compares the major number of `bundleVersion` with `HOST_CONTRACT_MAJOR`
 - `HOST_CONTRACT_UNSUPPORTED`: the major of `bundleVersion` differs from `HOST_CONTRACT_MAJOR`.
 - `HOST_ORIGIN_REFUSED`: the page loaded from an origin outside `allowedOrigins`.
 - `UNAVAILABLE_OFFLINE`: an offline feature runs without a durable store.
+- `CHANNEL_STATE_ILLEGAL`: a call on a channel in a state that refuses it.
 
 ## Authoritative types
 
