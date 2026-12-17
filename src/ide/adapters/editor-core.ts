@@ -261,4 +261,3 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
     },
   }
 }
-
