@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 const root = process.cwd()
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string; exports: Record<string, unknown>; bin: Record<string, string> }
@@ -16,10 +16,6 @@ function resolveSelf(specifier: string): { url?: string; code?: string } {
 }
 
 describe('IDE-PACKAGE-R001.1', () => {
-  beforeAll(() => {
-    execFileSync('pnpm', ['run', 'build'], { cwd: root, stdio: 'pipe', env: { ...process.env, CI: '1' } })
-  }, 300_000)
-
   // spec: IDE-PACKAGE-R001.1
   it('every_subpath_resolves_after_build_and_an_unlisted_one_refuses', async () => {
     // The manifest fields of the row.
@@ -42,7 +38,6 @@ describe('IDE-PACKAGE-R001.1', () => {
     const bare = (file: string) => [...readFileSync(join(root, file), 'utf8').matchAll(/^(?:import|export)\s[^'"]*?from\s*["']([^"'.][^"']*)["']|^import\s*["']([^"'.][^"']*)["']/gm)].map((m) => m[1] ?? m[2])
     expect(bare('dist/source/records.js')).toContain('zod')
     expect(bare('dist/ide/workbench/layout.js')).toContain('zod')
-    expect(bare('dist/embed/arbora-ide.js')).toEqual([])
     for (const file of ['dist/ide/index.js', 'dist/source/index.js']) expect(readFileSync(join(root, file), 'utf8')).not.toContain('node_modules')
 
     // The data files: the operation list and the embed digests.
@@ -52,7 +47,11 @@ describe('IDE-PACKAGE-R001.1', () => {
     expect(embed.url.startsWith('https://')).toBe(true)
     expect(embed.sha256).toMatch(/^[0-9a-f]{64}$/)
     const lock = JSON.parse(readFileSync(join(root, 'dist/embed.lock.json'), 'utf8')) as { files: { path: string }[] }
-    expect(lock.files.map((f) => f.path)).toEqual(['arbora-ide.css', 'arbora-ide.js', 'index.html'])
+    const names = lock.files.map((f) => f.path)
+    expect(names).toEqual(expect.arrayContaining(['arbora-ide.css', 'arbora-ide.js', 'index.html']))
+    expect(names).toEqual([...names].sort())
+    expect(names.filter((n) => n.startsWith('assets/') && n.endsWith('.js')).length).toBeGreaterThanOrEqual(5) // one hashed chunk per grammar family
+    for (const file of names.filter((n) => n.endsWith('.js'))) expect(bare(`dist/embed/${file}`), file).toEqual([])
     expect(statSync(join(root, `dist/release/arbora-ide-embed-${pkg.version}.tgz`)).size).toBe(embed.bytes)
     expect(readFileSync(join(root, 'dist/bin/fetch-embed.js'), 'utf8').startsWith('#!/usr/bin/env node')).toBe(true)
     // The embed page carries the CSP of the row and points at the built script.

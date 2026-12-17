@@ -7,6 +7,7 @@ import { BufferStore } from './buffer/buffer-store'
 import { ContextPublisher } from './context-publisher'
 import { IdeEmitter } from './events'
 import { createShellRuntime } from './shell'
+import { GrammarRegistry } from './syntax/grammar-registry'
 import { ViewerRegistry } from './viewers/registry'
 import { TerminalPanel } from './terminal/panel'
 import { ConfirmBroker } from './workbench/confirm'
@@ -42,6 +43,8 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
   const { source } = options
   const emitter = new IdeEmitter()
   const shell = createShellRuntime(options.shell)
+  const grammars = new GrammarRegistry()
+  const stopGrammarDiagnostics = grammars.onDiagnostic((d) => workbench?.showBanner(`Syntax highlighting for ${d.language} is unavailable. The file shows as plain text.`))
   const placeholder = document.createElement('div')
   placeholder.className = 'ide-loading'
   placeholder.setAttribute('role', 'status')
@@ -109,6 +112,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
         terminals,
         shell,
         viewers: new ViewerRegistry(options.viewers),
+        grammars,
         emitter,
         confirm,
         layout: options.layout ?? 'auto',
@@ -191,6 +195,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
       if (disposed) return
       disposed = true
       stopTheme()
+      stopGrammarDiagnostics()
       context?.dispose()
       workbench?.dispose()
       terminals?.dispose()

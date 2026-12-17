@@ -285,3 +285,38 @@
   height: 100%;
   min-height: 0;
 }
+
+.tok-keyword,
+.tok-operator {
+  color: var(--ide-syn-keyword);
+}
+
+.tok-string,
+.tok-string2,
+.tok-regexp {
+  color: var(--ide-syn-string);
+}
+
+.tok-comment {
+  color: var(--ide-syn-comment);
+  font-style: italic;
+}
+
+.tok-number,
+.tok-bool,
+.tok-null,
+.tok-literal {
+  color: var(--ide-syn-number);
+}
+
+.tok-typeName,
+.tok-className,
+.tok-namespace {
+  color: var(--ide-syn-type);
+}
+
+.tok-propertyName,
+.tok-macroName,
+.tok-definition {
+  color: var(--ide-syn-name);
+}

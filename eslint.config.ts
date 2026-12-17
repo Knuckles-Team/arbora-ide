@@ -16,7 +16,7 @@ const NETWORK_IMPORTS: Pattern[] = [
 
 /** Every runtime part of `.config/upstream.json`: one adapter module per part (IDE-PACKAGE-R001.5). */
 const PART_IMPORTS: Pattern[] = [
-  { group: ['@codemirror/*', '@xterm/*', 'yjs', 'y-*'], message: 'UPSTREAM_SEAM: a runtime part is imported only by src/ide/adapters/ (IDE-PACKAGE-R001.5).' },
+  { group: ['@codemirror/*', '@lezer/*', '@xterm/*', 'yjs', 'y-*'], message: 'UPSTREAM_SEAM: a runtime part is imported only by src/ide/adapters/ (IDE-PACKAGE-R001.5).' },
 ]
 
 /** The rule block `networkFree`: the editor and the source never touch the network (IDE-PACKAGE-R001.3). */

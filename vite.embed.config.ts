@@ -32,7 +32,18 @@ export default defineConfig({
       cssFileName: 'arbora-ide',
     },
     rollupOptions: {
-      output: { codeSplitting: false },
+      // Each grammar is its own dynamic chunk, a hashed asset outside the critical bundle (IDE-EDITOR-R001.3).
+      output: {
+        chunkFileNames: 'assets/[name]-[hash].js',
+        // Name the chunks: one `grammar-<language>` per grammar family.
+        manualChunks(id: string) {
+          const grammar = /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:@codemirror\/lang-|@lezer\/)(javascript|json|css|python|rust)\//.exec(id)
+          if (grammar) return `grammar-${grammar[1]}`
+          // The parts every grammar shares with the editor: they load with the page, not with a grammar.
+          if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:@codemirror\/|@lezer\/|style-mod|w3c-keyname|crelt|@marijn\/)/.test(id)) return 'editor-core'
+          return undefined
+        },
+      },
     },
   },
 })

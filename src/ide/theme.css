@@ -24,6 +24,12 @@
   --ide-status-fg: #1f2328;
   --ide-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --ide-font-size: 13px;
+  --ide-syn-keyword: #8250df;
+  --ide-syn-string: #0a3069;
+  --ide-syn-comment: #57606a;
+  --ide-syn-number: #0550ae;
+  --ide-syn-type: #953800;
+  --ide-syn-name: #116329;
 }
 
 .ide[data-theme='dark'] {
@@ -48,6 +54,12 @@
   --ide-badge-fg: #0d1117;
   --ide-status-bg: #1c2128;
   --ide-status-fg: #e6edf3;
+  --ide-syn-keyword: #ff7b72;
+  --ide-syn-string: #a5d6ff;
+  --ide-syn-comment: #8b949e;
+  --ide-syn-number: #79c0ff;
+  --ide-syn-type: #ffa657;
+  --ide-syn-name: #7ee787;
 }
 
 .ide[data-theme='high-contrast'] {
@@ -72,4 +84,10 @@
   --ide-badge-fg: #000000;
   --ide-status-bg: #000000;
   --ide-status-fg: #ffffff;
+  --ide-syn-keyword: #ff9eff;
+  --ide-syn-string: #b5f4b5;
+  --ide-syn-comment: #d0d0d0;
+  --ide-syn-number: #9ecbff;
+  --ide-syn-type: #ffd479;
+  --ide-syn-name: #8be9fd;
 }

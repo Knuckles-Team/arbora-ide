@@ -11,6 +11,7 @@ import type { ConfirmBroker } from './confirm'
 import { KEY_ROW_KEYS, keyLabel } from '../fallbacks'
 import { watchFocusExit } from '../focus'
 import { chordOf, isReserved, mergeReserved } from '../keys'
+import { LANGUAGE_NAMES, languageOf, type GrammarRegistry } from '../syntax/grammar-registry'
 import { chunkViewer } from '../viewers/chunk-view'
 import type { ViewerRegistry } from '../viewers/registry'
 import { FileTree } from './file-tree'
@@ -28,6 +29,7 @@ export interface WorkbenchDeps {
   terminals: TerminalPanel
   shell: ShellRuntime
   viewers: ViewerRegistry
+  grammars: GrammarRegistry
   emitter: IdeEmitter
   confirm: ConfirmBroker
   layout: 'auto' | 'wide' | 'compact'
@@ -295,6 +297,13 @@ export class Workbench {
       const reserved = mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved)
       const editor = createEditor(host, { doc: buffer.text, readOnly: buffer.readOnly, indent: buffer.indent, reserved, label: `Editor ${buffer.path}` })
       entry.editor = editor
+      // The grammar loads on demand, once per language id; plain text stays when there is none.
+      const language = languageOf(buffer.path)
+      void this.deps.grammars.load(language).then((grammar) => {
+        if (!grammar || this.disposed || this.open.get(buffer.path)?.editor !== editor) return
+        editor.setGrammar(grammar)
+        this.renderStatus()
+      })
       entry.offs.push(
         editor.onChange(() => {
           this.deps.store.edit(buffer.path, () => editor.getText())
@@ -623,6 +632,8 @@ export class Workbench {
       seg(ENCODING_LABEL[buffer.encoding])
       seg(buffer.indent.kind === 'tabs' ? 'Tabs' : `Spaces: ${buffer.indent.size}`)
       seg(buffer.readOnly ? 'Read only' : buffer.state)
+      const lang = languageOf(buffer.path)
+      seg(lang && editor?.language() ? LANGUAGE_NAMES[lang] : 'Plain Text')
     }
     const toggle = document.createElement('button')
     toggle.type = 'button'

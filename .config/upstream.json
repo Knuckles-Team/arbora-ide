@@ -19,6 +19,56 @@
       "notice": "CodeMirror commands"
     },
     {
+      "id": "codemirror-lang-css",
+      "name": "CodeMirror CSS language",
+      "url": "https://github.com/codemirror/lang-css",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.3.1",
+      "notice": "CodeMirror CSS language"
+    },
+    {
+      "id": "codemirror-lang-javascript",
+      "name": "CodeMirror JavaScript language",
+      "url": "https://github.com/codemirror/lang-javascript",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.2.5",
+      "notice": "CodeMirror JavaScript language"
+    },
+    {
+      "id": "codemirror-lang-json",
+      "name": "CodeMirror JSON language",
+      "url": "https://github.com/codemirror/lang-json",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.0.2",
+      "notice": "CodeMirror JSON language"
+    },
+    {
+      "id": "codemirror-lang-python",
+      "name": "CodeMirror Python language",
+      "url": "https://github.com/codemirror/lang-python",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.2.1",
+      "notice": "CodeMirror Python language"
+    },
+    {
+      "id": "codemirror-lang-rust",
+      "name": "CodeMirror Rust language",
+      "url": "https://github.com/codemirror/lang-rust",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "6.0.2",
+      "notice": "CodeMirror Rust language"
+    },
+    {
       "id": "codemirror-language",
       "name": "CodeMirror language support",
       "url": "https://github.com/codemirror/language",
@@ -67,6 +117,16 @@
       "spdx": "MIT",
       "pin": "6.44.3",
       "notice": "CodeMirror view"
+    },
+    {
+      "id": "lezer-highlight",
+      "name": "Lezer highlight",
+      "url": "https://github.com/lezer-parser/highlight",
+      "tier": "runtime",
+      "kind": "runtime",
+      "spdx": "MIT",
+      "pin": "1.2.5",
+      "notice": "Lezer highlight"
     },
     {
       "id": "stylelint",

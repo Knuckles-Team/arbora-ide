@@ -6,6 +6,7 @@
 /** The npm name of a registry entry: the registry names ids, the manifest names packages. */
 export function npmName(id) {
   if (id === 'xterm') return '@xterm/xterm'
+  if (id.startsWith('lezer-')) return `@lezer/${id.slice('lezer-'.length)}`
   if (id.startsWith('codemirror-')) return `@codemirror/${id.slice('codemirror-'.length)}`
   return id
 }

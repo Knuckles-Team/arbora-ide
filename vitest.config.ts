@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     projects: [
       { test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] } },
-      { test: { ...common, name: 'package', environment: 'node', include: ['tests/package/**/*.test.ts'], testTimeout: 120_000, hookTimeout: 120_000 } },
+      { test: { ...common, name: 'package', environment: 'node', include: ['tests/package/**/*.test.ts'], testTimeout: 120_000, hookTimeout: 120_000, globalSetup: ['./tests/global-build.ts'] } },
+      { test: { ...common, name: 'perf', environment: 'node', execArgv: ['--expose-gc'], include: ['tests/perf/**/*.test.ts'], testTimeout: 120_000, globalSetup: ['./tests/global-build.ts'] } },
       {
         test: {
           ...common,

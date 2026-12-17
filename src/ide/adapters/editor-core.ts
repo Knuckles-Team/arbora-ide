@@ -3,9 +3,11 @@
  * No part type crosses an exported signature.
  */
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, indentWithTab, redo, selectAll, undo, undoDepth } from '@codemirror/commands'
-import { bracketMatching, codeFolding, foldAll, foldedRanges, foldCode, foldGutter, foldKeymap, foldService, indentOnInput, indentUnit, matchBrackets, unfoldAll, unfoldCode } from '@codemirror/language'
+import { bracketMatching, codeFolding, syntaxHighlighting, foldAll, foldedRanges, foldCode, foldGutter, foldKeymap, foldService, indentOnInput, indentUnit, matchBrackets, unfoldAll, unfoldCode } from '@codemirror/language'
 import { SearchQuery, highlightSelectionMatches, openSearchPanel, replaceAll, search, searchKeymap, selectNextOccurrence, setSearchQuery } from '@codemirror/search'
-import { Annotation, Compartment, EditorSelection, EditorState } from '@codemirror/state'
+import { classHighlighter } from '@lezer/highlight'
+import { grammarExtension, outlineOf, type GrammarHandle, type OutlineItem } from './grammars'
+import { Annotation, Compartment, EditorSelection, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, crosshairCursor, drawSelection, dropCursor, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, rectangularSelection } from '@codemirror/view'
 
 export type EditorCommand =
@@ -53,6 +55,14 @@ export interface EditorHandle {
   undoDepth(): number
   setReadOnly(readOnly: boolean): void
   setWrap(wrap: boolean): void
+  /** Apply a loaded grammar, or plain text for null. */
+  setGrammar(grammar: GrammarHandle | null): void
+  /** The id of the applied grammar, or null for plain text. */
+  language(): string | null
+  /** The outline from the parser tree: empty for plain text. */
+  outline(): OutlineItem[]
+  /** Move the cursor to a document position and scroll it into view. */
+  goTo(pos: number): void
   focus(): void
   onChange(listener: () => void): () => void
   onSelection(listener: () => void): () => void
@@ -130,6 +140,8 @@ function addCursor(view: EditorView, direction: -1 | 1): boolean {
 export function createEditor(parent: HTMLElement, options: EditorOptions): EditorHandle {
   const wrap = new Compartment()
   const editable = new Compartment()
+  const language = new Compartment()
+  let currentGrammar: string | null = null
   const filter = reservedFilter(options.reserved ?? [])
   const changeListeners = new Set<() => void>()
   const selectionListeners = new Set<() => void>()
@@ -158,6 +170,8 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
         search({ top: true }),
         highlightSelectionMatches(),
         keymap.of([...filter(defaultKeymap), ...filter(historyKeymap), ...filter(foldKeymap), ...filter(searchKeymap), ...filter([indentWithTab])]),
+        language.of([]),
+        syntaxHighlighting(classHighlighter),
         wrap.of(options.wrap ? EditorView.lineWrapping : []),
         editable.of([EditorState.readOnly.of(Boolean(options.readOnly)), EditorView.editable.of(!options.readOnly)]),
         EditorView.contentAttributes.of({ 'aria-label': options.label ?? 'Editor', role: 'textbox', 'aria-multiline': 'true' }),
@@ -238,6 +252,15 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
     undoDepth: () => undoDepth(view.state),
     setReadOnly(readOnly) {
       view.dispatch({ effects: editable.reconfigure([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]) })
+    },
+    language: () => currentGrammar,
+    setGrammar(grammar) {
+      currentGrammar = grammar?.id ?? null
+      view.dispatch({ effects: language.reconfigure(grammarExtension(grammar) as Extension) })
+    },
+    outline: () => outlineOf(view.state),
+    goTo(pos) {
+      view.dispatch({ selection: { anchor: Math.max(0, Math.min(pos, view.state.doc.length)) }, scrollIntoView: true })
     },
     setWrap(on) {
       view.dispatch({ effects: wrap.reconfigure(on ? EditorView.lineWrapping : []) })
