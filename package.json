@@ -1,0 +1,51 @@
+{
+  "name": "@knuckles-team/arbora-ide",
+  "version": "0.0.0",
+  "description": "The Arbora IDE: an editor, a WorkspaceSource contract and an embeddable page that hosts mount.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Knuckles-Team/arbora-ide.git"
+  },
+  "packageManager": "pnpm@10.29.3",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./ide": {
+      "types": "./dist/ide/index.d.ts",
+      "default": "./dist/ide/index.js"
+    },
+    "./ide/ide.css": "./dist/ide/ide.css",
+    "./source": {
+      "types": "./dist/source/index.d.ts",
+      "default": "./dist/source/index.js"
+    },
+    "./source/operations.json": "./dist/source/operations.json",
+    "./embed": "./dist/embed/arbora-ide.js",
+    "./embed/index.html": "./dist/embed/index.html",
+    "./embed.json": "./dist/embed.json"
+  },
+  "bin": {
+    "arbora-ide-embed": "./dist/bin/fetch-embed.js"
+  },
+  "dependencies": {
+    "@codemirror/lsp-client": "6.3.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@xterm/xterm": "6.0.0",
+    "yjs": "13.6.33",
+    "zod": "4.6.7"
+  }
+}

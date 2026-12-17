@@ -1,0 +1,25 @@
+name: Release
+
+# A pushed v* tag publishes the package through the shared npm lane (IDE-PACKAGE-R001.1). The lane runs
+# every gate first, so a tag on a red commit publishes nothing. The token publishes the first release only;
+# every later release publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
+# The gate commands are added with the first code stage (IDE-PACKAGE-R001.1, stage S1).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    permissions:
+      contents: read
+      id-token: write
+    uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
+    with:
+      node-version: '22'
+      package-manager: pnpm
+      publish: true
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

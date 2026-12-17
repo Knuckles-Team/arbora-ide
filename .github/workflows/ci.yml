@@ -1,0 +1,43 @@
+name: CI
+
+# One workflow runs every repository gate (IDE-PACKAGE-R001.1): the shared npm lane of pipelines runs
+# the package gates. The gate commands are added with the first code stage (IDE-PACKAGE-R001.1, stage S1);
+# until then the lane installs the locked dependencies and runs no gate command.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    permissions:
+      contents: read
+      id-token: write
+    uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
+    with:
+      node-version: '22'
+      package-manager: pnpm
+      publish: false
+    secrets: inherit
+
+  # The one required status check of the main ruleset (the fleet merge standard):
+  # it fails when any job above failed or was cancelled; a skipped job is fine.
+  ci-required:
+    name: CI required
+    if: always()
+    needs: [npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on any failed or cancelled job (skipped is fine)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in failure|cancelled) echo "::error::a required job ended $r"; exit 1;; esac
+          done
