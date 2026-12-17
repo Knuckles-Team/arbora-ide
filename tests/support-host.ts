@@ -7,7 +7,10 @@ import { FakeHandle } from './support-channel'
  * operations from an in-memory file map with revisions, and scripts the watch and terminal channels.
  */
 export class FakeHost {
-  files = new Map<string, { text: string; rev: number }>()
+  files = new Map<string, { text: string; rev: number; size?: number; bytes?: Uint8Array }>()
+  contexts: Record<string, unknown>[] = []
+  /** Text files whose bytes are served from a generator, so a 200 MiB file needs no memory. */
+  generated = new Map<string, (offset: number, length: number) => string>()
   calls: { op: string; params: Record<string, unknown> }[] = []
   watches = new Map<string, FakeHandle>()
   terminals: FakeTerminal[] = []
@@ -41,6 +44,17 @@ export class FakeHost {
 
   private refuse(code: string): never {
     throw { code: 'REFUSED', detail: { code } }
+  }
+
+  /** A file with a declared size; a read answers from `generated`, or the text when none is set. */
+  addLarge(path: string, size: number, generate: (offset: number, length: number) => string): void {
+    this.files.set(path, { text: '', rev: 1, size })
+    this.generated.set(path, generate)
+  }
+
+  /** A binary file: reads answer base64 chunks. */
+  addBinary(path: string, bytes: Uint8Array): void {
+    this.files.set(path, { text: '', rev: 1, bytes })
   }
 
   revOf(path: string): string {
@@ -84,16 +98,35 @@ export class FakeHost {
           const rest = p.slice(prefix.length)
           const slash = rest.indexOf('/')
           const name = slash < 0 ? rest : rest.slice(0, slash)
-          seen.set(name, this.entry(name, slash < 0 ? 'file' : 'dir', f.text.length, `r${f.rev}`))
+          seen.set(name, this.entry(name, slash < 0 ? 'file' : 'dir', f.size ?? f.bytes?.length ?? f.text.length, `r${f.rev}`))
         }
         if (path !== '' && seen.size === 0) this.refuse('FILE_NOT_FOUND')
         const all = [...seen.values()].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'dir' ? -1 : 1))
         const start = params.cursor ? Number(params.cursor) : 0
         return { schema_version: 1, entries: all.slice(start, start + 1000), next_cursor: start + 1000 < all.length ? String(start + 1000) : null }
       }
+      case 'workspace.files.stat': {
+        const f = this.files.get(path)
+        if (!f) this.refuse('FILE_NOT_FOUND')
+        return this.entry(path.slice(path.lastIndexOf('/') + 1), 'file', f.size ?? f.bytes?.length ?? f.text.length, `r${f.rev}`)
+      }
+      case 'workspace.context.set':
+        this.contexts.push(params.context as Record<string, unknown>)
+        return { schema_version: 1 }
       case 'workspace.files.read': {
         const f = this.files.get(path)
         if (!f) this.refuse('FILE_NOT_FOUND')
+        const offset0 = Number(params.offset ?? 0)
+        if (f.bytes) {
+          const end = params.length === undefined ? f.bytes.length : Math.min(f.bytes.length, offset0 + Number(params.length))
+          return { schema_version: 1, path, offset: offset0, length: end - offset0, content: Buffer.from(f.bytes.subarray(offset0, end)).toString('base64'), encoding: 'base64', binary: true, rev: `r${f.rev}`, next_offset: end < f.bytes.length ? end : null }
+        }
+        const gen = this.generated.get(path)
+        if (gen) {
+          const total = f.size ?? 0
+          const end = Math.min(total, offset0 + Number(params.length ?? total))
+          return { schema_version: 1, path, offset: offset0, length: end - offset0, content: gen(offset0, end - offset0), encoding: 'utf-8', binary: false, rev: `r${f.rev}`, next_offset: end < total ? end : null }
+        }
         const offset = Number(params.offset ?? 0)
         const end = params.length === undefined ? f.text.length : Math.min(f.text.length, offset + Number(params.length))
         return { schema_version: 1, path, offset, length: end - offset, content: f.text.slice(offset, end), encoding: 'utf-8', binary: false, rev: `r${f.rev}`, next_offset: end < f.text.length ? end : null }

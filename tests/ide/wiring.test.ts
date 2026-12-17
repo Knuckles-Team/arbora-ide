@@ -30,7 +30,7 @@ describe('IDE-EDITOR-R009', () => {
     const classes = sources
       .filter((f) => !f.includes('/adapters/'))
       .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^export class (\w+)/gm)].map((m) => ({ name: m[1], file: relative(root, f) })))
-    expect(classes.map((c) => c.name).sort()).toEqual(['BufferStore', 'ConfirmBroker', 'ContextPublisher', 'FileTree', 'IdeEmitter', 'TerminalPanel', 'TerminalSession', 'Workbench'])
+    expect(classes.map((c) => c.name).sort()).toEqual(['BufferStore', 'ConfirmBroker', 'ContextPublisher', 'FileTree', 'IdeEmitter', 'TerminalPanel', 'TerminalSession', 'ViewerRegistry', 'Workbench'])
     for (const { name, file } of classes) {
       const callers = sources.filter((f) => new RegExp(`new ${name}\\(`).test(readFileSync(f, 'utf8'))).map((f) => relative(root, f))
       if (NESTED[name]) {

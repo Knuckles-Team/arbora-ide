@@ -11,6 +11,8 @@ import type { ConfirmBroker } from './confirm'
 import { KEY_ROW_KEYS, keyLabel } from '../fallbacks'
 import { watchFocusExit } from '../focus'
 import { chordOf, isReserved, mergeReserved } from '../keys'
+import { chunkViewer } from '../viewers/chunk-view'
+import type { ViewerRegistry } from '../viewers/registry'
 import { FileTree } from './file-tree'
 import { DEFAULT_SIZES, loadLayout, saveLayout, type LayoutRecord } from './layout'
 import { createMergeView } from './merge-view'
@@ -25,6 +27,7 @@ export interface WorkbenchDeps {
   store: BufferStore
   terminals: TerminalPanel
   shell: ShellRuntime
+  viewers: ViewerRegistry
   emitter: IdeEmitter
   confirm: ConfirmBroker
   layout: 'auto' | 'wide' | 'compact'
@@ -262,6 +265,19 @@ export class Workbench {
     }
   }
 
+  /** The whole file of a binary buffer, read in 4 MiB ranges (it is 100 MiB or less). */
+  private async loadBytes(buffer: Buffer): Promise<Uint8Array> {
+    if (buffer.bytes) return buffer.bytes
+    const out = new Uint8Array(buffer.size)
+    const RANGE = 4 * 1024 * 1024
+    for (let offset = 0; offset < buffer.size; offset += RANGE) {
+      const read = await this.deps.files.read(buffer.path, { offset, length: RANGE })
+      const bin = atob(read.content)
+      for (let i = 0; i < bin.length; i++) out[offset + i] = bin.charCodeAt(i)
+    }
+    return out
+  }
+
   private ensureEditor(buffer: Buffer): void {
     if (this.open.has(buffer.path)) return
     const host = document.createElement('div')
@@ -270,8 +286,11 @@ export class Workbench {
     host.hidden = true
     this.editors.append(host)
     const entry: Open = { editor: null, host, merge: null, offs: [] }
-    if (buffer.binary) {
-      host.textContent = 'This file is binary. This build has no viewer for it.'
+    if (buffer.binary || buffer.virtual) {
+      // No binary content and no file over 10 MiB enters a text buffer: a viewer or the chunk view reads pages.
+      const ctx = { path: buffer.path, size: buffer.size, files: this.deps.files, bytes: buffer.bytes, loadBytes: () => this.loadBytes(buffer) }
+      const viewer = buffer.virtual ? chunkViewer(host, ctx) : this.deps.viewers.mount(host, ctx)
+      entry.offs.push(() => viewer.dispose())
     } else {
       const reserved = mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved)
       const editor = createEditor(host, { doc: buffer.text, readOnly: buffer.readOnly, indent: buffer.indent, reserved, label: `Editor ${buffer.path}` })

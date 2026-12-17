@@ -7,6 +7,7 @@ import { BufferStore } from './buffer/buffer-store'
 import { ContextPublisher } from './context-publisher'
 import { IdeEmitter } from './events'
 import { createShellRuntime } from './shell'
+import { ViewerRegistry } from './viewers/registry'
 import { TerminalPanel } from './terminal/panel'
 import { ConfirmBroker } from './workbench/confirm'
 import { Workbench } from './workbench/workbench'
@@ -107,6 +108,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
         store,
         terminals,
         shell,
+        viewers: new ViewerRegistry(options.viewers),
         emitter,
         confirm,
         layout: options.layout ?? 'auto',

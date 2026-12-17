@@ -1,9 +1,13 @@
-import { RefusalError, mapRefusal, type FileRead, type FileStore, type RefusalState } from '../../source'
+import { RefusalError, mapRefusal, refusalState, type FileRead, type FileStore, type RefusalState } from '../../source'
 import { bufferTransition, type BufferEvent, type BufferState } from './buffer-machine'
 import { detectEncoding, detectEol, detectIndent, EOL_TEXT, type Encoding, type Eol, type Indent } from '../editor/detect'
 
 /** A text file over 10 MiB opens read-only (IDE-EDITOR-R007.3). The first read asks for one byte more than the limit. */
 export const TEXT_LIMIT = 10 * 1024 * 1024
+/** A file over 100 MiB refuses with FILE_TOO_LARGE. */
+export const FILE_LIMIT = 100 * 1024 * 1024
+/** The first read of a file over the text limit, and the page of the chunk and hex views. */
+export const CHUNK_BYTES = 64 * 1024
 
 export interface Theirs {
   text: string | null
@@ -24,6 +28,12 @@ export interface Buffer {
   readOnly: boolean
   binary: boolean
   truncated: boolean
+  /** The size the host reported when the file opened. */
+  size: number
+  /** A text file over 10 MiB: no text is held; the chunk view reads 64 KiB pages. */
+  virtual: boolean
+  /** The bytes of a binary file of 10 MiB or less, for the viewers. */
+  bytes: Uint8Array | null
   theirs: Theirs | null
   /** The last refusal of a save or reload. It carries the code only. */
   lastError: RefusalState | null
@@ -105,10 +115,15 @@ export class BufferStore {
   async open(path: string): Promise<Buffer> {
     const existing = this.buffers.get(path)
     if (existing) return existing
-    const read = await this.files.read(path, { offset: 0, length: TEXT_LIMIT + 1 })
+    // The size comes first: over 100 MiB refuses before a byte is read; over 10 MiB the first read is one page.
+    const stat = await this.files.stat(path)
+    if (stat.size > FILE_LIMIT) throw new RefusalError(refusalState('FILE_TOO_LARGE'))
+    const large = stat.size > TEXT_LIMIT
+    const read = await this.files.read(path, { offset: 0, length: large ? CHUNK_BYTES : TEXT_LIMIT + 1 })
     const binary = read.binary
-    const { text: raw, encoding } = binary ? { text: '', encoding: 'utf-8' as Encoding } : decode(read)
-    const truncated = read.next_offset !== null || new TextEncoder().encode(raw).byteLength > TEXT_LIMIT
+    const virtual = large && !binary
+    const { text: raw, encoding } = binary || virtual ? { text: '', encoding: 'utf-8' as Encoding } : decode(read)
+    const truncated = virtual || read.next_offset !== null || new TextEncoder().encode(raw).byteLength > TEXT_LIMIT
     const eol = detectEol(raw)
     const text = raw.replace(/\r\n?/g, '\n')
     const buffer: Buffer = {
@@ -120,9 +135,12 @@ export class BufferStore {
       eol,
       indent: detectIndent(text),
       encoding,
-      readOnly: this.forceReadOnly || binary || truncated || (encoding !== 'utf-8'),
+      readOnly: this.forceReadOnly || binary || truncated || virtual || (encoding !== 'utf-8'),
       binary,
       truncated,
+      size: stat.size,
+      virtual,
+      bytes: binary && !large ? bytesOf(read) : null,
       theirs: null,
       lastError: null,
     }
@@ -220,6 +238,16 @@ export class BufferStore {
 
   private async reload(buffer: Buffer): Promise<void> {
     try {
+      if (buffer.binary || buffer.virtual) {
+        // A viewer reads its own pages: only the revision and the size move.
+        const stat = await this.files.stat(buffer.path)
+        buffer.size = stat.size
+        buffer.revision = stat.rev
+        buffer.bytes = null
+        this.apply(buffer, 'ReloadDone')
+        this.emit('reload', buffer.path)
+        return
+      }
       const read = await this.files.read(buffer.path, { offset: 0, length: TEXT_LIMIT + 1 })
       const { text, encoding } = decode(read)
       buffer.eol = detectEol(text)
