@@ -44,9 +44,9 @@ const EDGES = {
   Closed: {},
 } as const
 
-/** The one reducer. An illegal pair keeps the state and refuses `FILE_CONFLICT`. */
+/** The one reducer. An illegal pair keeps the state and refuses `BUFFER_STATE_ILLEGAL`. */
 export function bufferReduce(state: BufferState, event: BufferEvent): Reduced<BufferState> {
-  return step<BufferState, BufferEvent>('buffer', 'FILE_CONFLICT', EDGES, state, event, (to, from, ev) => {
+  return step<BufferState, BufferEvent>('buffer', 'BUFFER_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     const at = 'at' in ev ? ev.at : 0
     const since = 'since' in from ? from.since : at
     switch (to) {

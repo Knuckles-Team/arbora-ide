@@ -29,9 +29,9 @@ const EDGES = {
   Disposed: {},
 } as const
 
-/** The one reducer. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. */
+/** The one reducer. An illegal pair keeps the state and refuses `MOUNT_STATE_ILLEGAL`. */
 export function mountReduce(state: MountState, event: MountEvent): Reduced<MountState> {
-  return step<MountState, MountEvent>('mount', 'WORKSPACE_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
+  return step<MountState, MountEvent>('mount', 'MOUNT_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     switch (to) {
       case 'Resolved':
         return { kind: 'Resolved', workspace_id: ev.type === 'WorkspaceResolved' ? ev.workspace_id : '' }

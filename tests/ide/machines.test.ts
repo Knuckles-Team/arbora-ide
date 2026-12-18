@@ -6,7 +6,7 @@ import { describeMachine } from '../support-machine'
 describeMachine<BufferState, BufferEvent>('buffer', {
   doc: 'specs/editor/data-model.md',
   heading: 'buffer',
-  refusal: 'FILE_CONFLICT',
+  refusal: 'BUFFER_STATE_ILLEGAL',
   reduce: bufferReduce,
   state: (kind) => {
     switch (kind) {
@@ -27,7 +27,7 @@ describeMachine<BufferState, BufferEvent>('buffer', {
 describeMachine<SessionState, SessionEvent>('terminal', {
   doc: 'specs/editor/data-model.md',
   heading: 'terminal',
-  refusal: 'WORKSPACE_STATE_ILLEGAL',
+  refusal: 'TERMINAL_PANEL_STATE_ILLEGAL',
   reduce: sessionReduce,
   state: (kind) => {
     switch (kind) {
@@ -71,7 +71,7 @@ import { dirReduce, type DirEvent, type DirState } from '../../src/ide/workbench
 describeMachine<ConnectionMachineState, ConnectionEvent>('offline', {
   doc: 'specs/editor/data-model.md',
   heading: 'offline',
-  refusal: 'OFFLINE_CONFLICT',
+  refusal: 'OFFLINE_STATE_ILLEGAL',
   reduce: connectionReduce,
   state: (kind) => (kind === 'Online' ? { kind } : ({ kind, edits: 2 } as ConnectionMachineState)),
   event: (type) => ({ type }) as ConnectionEvent,
@@ -81,7 +81,7 @@ describeMachine<ConnectionMachineState, ConnectionEvent>('offline', {
 describeMachine<MountState, MountEvent>('mount', {
   doc: 'specs/package/data-model.md',
   heading: 'mount',
-  refusal: 'WORKSPACE_STATE_ILLEGAL',
+  refusal: 'MOUNT_STATE_ILLEGAL',
   reduce: mountReduce,
   state: (kind) => {
     switch (kind) {
@@ -105,7 +105,7 @@ describeMachine<MountState, MountEvent>('mount', {
 describeMachine<ContextState, ContextEvent>('context', {
   doc: 'specs/editor/data-model.md',
   heading: 'context',
-  refusal: 'WORKSPACE_STATE_ILLEGAL',
+  refusal: 'CONTEXT_STATE_ILLEGAL',
   reduce: contextReduce,
   state: (kind) => (kind === 'Idle' ? { kind, last: 'd1' } : kind === 'Pending' ? { kind, last: 'd1', due: 9 } : { kind: 'Disposed' }),
   event: (type) => (type === 'Changed' ? { type, due: 50 } : type === 'Published' ? { type, digest: 'd2' } : { type: 'Dispose' }),
@@ -115,7 +115,7 @@ describeMachine<ContextState, ContextEvent>('context', {
 describeMachine<ConfirmState, ConfirmEvent>('confirm', {
   doc: 'specs/editor/data-model.md',
   heading: 'confirm',
-  refusal: 'CONFIRMATION_REQUIRED',
+  refusal: 'CONFIRM_STATE_ILLEGAL',
   reduce: confirmReduce,
   state: (kind) => (kind === 'Asked' ? { kind, id: 'c1', op: 'o', plan_ref: 'p' } : ({ kind, id: 'c1' } as ConfirmState)),
   event: (type) => ({ type }) as ConfirmEvent,
@@ -125,7 +125,7 @@ describeMachine<ConfirmState, ConfirmEvent>('confirm', {
 describeMachine<DirState, DirEvent>('directory', {
   doc: 'specs/editor/data-model.md',
   heading: 'directory',
-  refusal: 'WORKSPACE_STATE_ILLEGAL',
+  refusal: 'DIRECTORY_STATE_ILLEGAL',
   reduce: dirReduce,
   state: (kind) => {
     switch (kind) {

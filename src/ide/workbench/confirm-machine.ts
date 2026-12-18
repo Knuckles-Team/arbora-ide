@@ -17,9 +17,9 @@ const EDGES = {
   Cancelled: {},
 } as const
 
-/** The one reducer. An answer to a question that is already answered is refused with `CONFIRMATION_REQUIRED`: the write was not confirmed twice. */
+/** The one reducer. An answer to a question that is already answered is refused with `CONFIRM_STATE_ILLEGAL`. */
 export function confirmReduce(state: ConfirmState, event: ConfirmEvent): Reduced<ConfirmState> {
-  return step<ConfirmState, ConfirmEvent>('confirm', 'CONFIRMATION_REQUIRED', EDGES, state, event, (to, from) => ({ kind: to, id: from.id }) as ConfirmState)
+  return step<ConfirmState, ConfirmEvent>('confirm', 'CONFIRM_STATE_ILLEGAL', EDGES, state, event, (to, from) => ({ kind: to, id: from.id }) as ConfirmState)
 }
 
 export function confirmEdges(): [ConfirmKind, ConfirmEvent['type'], ConfirmKind][] {

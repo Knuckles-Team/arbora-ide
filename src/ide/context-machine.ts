@@ -18,9 +18,9 @@ const EDGES = {
   Disposed: {},
 } as const
 
-/** The one reducer. A change after dispose is refused with `WORKSPACE_STATE_ILLEGAL`. */
+/** The one reducer. A change or publish after dispose is refused with `CONTEXT_STATE_ILLEGAL`. */
 export function contextReduce(state: ContextState, event: ContextEvent): Reduced<ContextState> {
-  return step<ContextState, ContextEvent>('context', 'WORKSPACE_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
+  return step<ContextState, ContextEvent>('context', 'CONTEXT_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     const last = 'last' in from ? from.last : ''
     if (to === 'Disposed') return { kind: 'Disposed' }
     if (to === 'Pending') return { kind: 'Pending', last, due: ev.type === 'Changed' ? ev.due : 0 }

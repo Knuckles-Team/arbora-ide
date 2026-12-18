@@ -32,9 +32,9 @@ const EDGES = {
   Failed: { Fetch: 'Loading', Rescan: 'Unloaded' },
 } as const
 
-/** The one reducer. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. */
+/** The one reducer. An illegal pair keeps the state and refuses `DIRECTORY_STATE_ILLEGAL`. */
 export function dirReduce(state: DirState, event: DirEvent): Reduced<DirState> {
-  return step<DirState, DirEvent>('directory', 'WORKSPACE_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
+  return step<DirState, DirEvent>('directory', 'DIRECTORY_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     const cursor = 'cursor' in from ? from.cursor : ev.type === 'PageOk' ? ev.cursor : ''
     switch (to) {
       case 'Unloaded':

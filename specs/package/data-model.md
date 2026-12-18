@@ -35,7 +35,7 @@ Lifecycle: `mount`, row `IDE-PACKAGE-R001`. One reducer `mountReduce` in `src/id
 
 Initial: Opening
 Terminal: Disposed
-Refusal: an illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+Refusal: an illegal pair keeps the state and refuses `MOUNT_STATE_ILLEGAL`.
 
 ## State machine: channel
 

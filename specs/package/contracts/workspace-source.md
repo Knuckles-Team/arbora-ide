@@ -24,6 +24,8 @@ type ChannelKind = 'watch' | 'terminal' | 'lsp' | 'dap' | 'task' | 'collab' | 'p
 interface TransportError { code: 'UNAVAILABLE' | 'REFUSED' | 'TIMEOUT'; detail?: { code?: string; message?: string } }
 ```
 
+`openChannel` sends `params` as the open parameters of the channel kind, and the door checks them against the schema the kind declares (`CHANNEL_OPEN_PARAMS_INVALID` when they fail). The page sends `{ workspace_id }` for every kind, and for `terminal` it adds `terminal_id` to reattach a terminal; a new terminal sends no `terminal_id`. The `ChannelOpen` record answers with `session_id` and the channel's limits.
+
 `invoke` resolves with the Arbora result object or rejects with a `TransportError`. For `REFUSED`, `detail.code` is the refusal code of this contract. The timeout of one call is 5000 ms.
 
 ```ts
@@ -52,7 +54,7 @@ Every record carries `schema_version` (integer, 1) and refuses an unknown field.
 | `FileEntry` | `schema_version`, `name`, `kind` (`file`, `dir`, `symlink`, `unknown`), `size`, `mtime_ns`, `rev`, `secret_hint`, `link_target` |
 | `FileRead` | `schema_version`, `path`, `offset`, `length`, `content`, `encoding` (`utf-8` or `base64`), `binary`, `rev`, `next_offset` |
 | `FileWriteResult` | `schema_version`, `path`, `rev`, `size` |
-| `WorkspaceContext` | `schema_version`, `workspace_id`, `active_file`, `selection` (`start`, `end`, `text`), `cursor` (`line`, `column`), `dirty`, `open_files`, `diagnostics_count` (`errors`, `warnings`, `info`), `trust`, `task_status`, `digest` |
+| `WorkspaceContext` | `schema_version`, `workspace_id`, `active_file` (a path, the closed marker `{ withheld: true }` for a secret-looking path, or null), `selection` (`start`, `end`, `text`), `cursor` (`line`, `column`), `dirty`, `open_files`, `diagnostics_count` (`errors`, `warnings`, `info`), `trust`, `task_status`, `digest` |
 | `DraftChangeset` | `schema_version`, `id`, `workspace_id`, `base_revision`, `author` (`kind`: `person` or `agent`, `id`), `state` (`Open`, `Accepted`, `Discarded`, `Stale`), `reason`, `spec_rows`, `hunk_count`, `hunks` (empty in a `workspace.changeset.list` answer) |
 | `Hunk` | `schema_version`, `id`, `path`, `old_start`, `old_lines`, `new_start`, `new_lines`, `patch`, `state` (`Proposed`, `Accepted`, `Rejected`, `Stale`, `Applied`) |
 | `CheckRun` | `schema_version`, `id`, `kind` (`gate`, `task`, `test`), `name`, `state`, `started_at`, `finished_at`, `summary` (`passed`, `failed`, `skipped`) |

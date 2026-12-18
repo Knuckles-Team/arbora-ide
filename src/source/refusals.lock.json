@@ -1,7 +1,12 @@
 {
   "schema_version": 1,
-  "digest": "485b2a95053c6e8bb13a8638edecf52e69b7661d3b6ce8e5c4bd1ee53c3faf09",
+  "digest": "f34504dff502f6d7ce8a8a8aa0dad20e60b3447c7f4ead7989bf35231eb22206",
   "codes": [
+    {
+      "code": "BUFFER_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
     {
       "code": "CAPABILITY_ABSENT",
       "owner": "scion-sdk",
@@ -33,6 +38,11 @@
       "class": "limit"
     },
     {
+      "code": "CHANNEL_OPEN_PARAMS_INVALID",
+      "owner": "scion-sdk",
+      "class": "invalid"
+    },
+    {
       "code": "CHANNEL_RESUME_EXPIRED",
       "owner": "scion-sdk",
       "class": "unavailable"
@@ -58,9 +68,19 @@
       "class": "unavailable"
     },
     {
+      "code": "CONFIRM_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "CONFIRMATION_REQUIRED",
       "owner": "arbora",
       "class": "denied"
+    },
+    {
+      "code": "CONTEXT_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "CONTEXT_TOO_LARGE",
@@ -71,6 +91,11 @@
       "code": "CONTEXT_WITHHELD",
       "owner": "arbora",
       "class": "denied"
+    },
+    {
+      "code": "DIRECTORY_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "DRAFT_NOT_FOUND",
@@ -103,6 +128,11 @@
       "class": "limit"
     },
     {
+      "code": "GIT_WRITE_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "HOST_CONTRACT_UNSUPPORTED",
       "owner": "arbora-ide",
       "class": "invalid"
@@ -118,6 +148,11 @@
       "class": "conflict"
     },
     {
+      "code": "HUNK_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "INVALID_ARGUMENT",
       "owner": "arbora",
       "class": "invalid"
@@ -126,6 +161,11 @@
       "code": "LANE_QUOTA_EXCEEDED",
       "owner": "repository-manager",
       "class": "limit"
+    },
+    {
+      "code": "MOUNT_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "NO_CREDENTIAL",
@@ -143,6 +183,11 @@
       "class": "conflict"
     },
     {
+      "code": "OFFLINE_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "OP_NOT_ALLOWED",
       "owner": "arbora-ide",
       "class": "denied"
@@ -156,6 +201,11 @@
       "code": "PACK_NOT_ADMITTED",
       "owner": "arbora",
       "class": "denied"
+    },
+    {
+      "code": "PAGE_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "PATH_ESCAPE",
@@ -203,6 +253,11 @@
       "class": "invalid"
     },
     {
+      "code": "RELAY_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "REVISION_NOT_ON_CHAIN",
       "owner": "arbora",
       "class": "invalid"
@@ -243,6 +298,11 @@
       "class": "limit"
     },
     {
+      "code": "TASK_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "TERMINAL_ELEVATION_REQUIRED",
       "owner": "arbora",
       "class": "denied"
@@ -258,9 +318,24 @@
       "class": "limit"
     },
     {
+      "code": "TERMINAL_PANEL_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
+      "code": "TERMINAL_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
+    },
+    {
       "code": "TOOL_NOT_ADMITTED",
       "owner": "arbora",
       "class": "denied"
+    },
+    {
+      "code": "TRUST_FLOW_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "UNAVAILABLE_OFFLINE",
@@ -324,13 +399,18 @@
     },
     {
       "code": "WORKSPACE_STATE_ILLEGAL",
-      "owner": "arbora",
+      "owner": "scion-sdk",
       "class": "state"
     },
     {
       "code": "WORKSPACE_TRUST_REQUIRED",
       "owner": "arbora",
       "class": "denied"
+    },
+    {
+      "code": "WORKSPACE_TRUST_STATE_ILLEGAL",
+      "owner": "scion-sdk",
+      "class": "state"
     },
     {
       "code": "WRITE_CONFLICT",

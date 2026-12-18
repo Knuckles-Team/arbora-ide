@@ -45,7 +45,7 @@ Lifecycle: `buffer`, row `IDE-EDITOR-R001.1`. One reducer `bufferReduce` in `src
 
 Initial: Clean
 Terminal: Closed
-Refusal: FILE_CONFLICT
+Refusal: BUFFER_STATE_ILLEGAL for an illegal pair. FILE_CONFLICT is the door's answer to a save with a stale `if_match`; it is the input of the SaveConflict event, not a refusal of the machine.
 Illegal pairs: Clean+Save, Clean+Discard, Clean+SaveOk, Clean+SaveOkWithNewEdits, Clean+SaveConflict, Clean+SaveFailed, Clean+ReloadDone, Clean+ReloadFailed, Clean+MergeResolved, Clean+TakeTheirs, Dirty+Close, Dirty+SaveOk, Dirty+SaveOkWithNewEdits, Dirty+SaveConflict, Dirty+SaveFailed, Dirty+ReloadDone, Dirty+ReloadFailed, Dirty+MergeResolved, Dirty+TakeTheirs, Reloading+Edit, Reloading+ExternalChange, Reloading+Close, Reloading+Save, Reloading+Discard, Reloading+SaveOk, Reloading+SaveOkWithNewEdits, Reloading+SaveConflict, Reloading+SaveFailed, Reloading+MergeResolved, Reloading+TakeTheirs, Closed+Edit, Closed+ExternalChange, Closed+Close, Closed+Save, Closed+Discard, Closed+SaveOk, Closed+SaveOkWithNewEdits, Closed+SaveConflict, Closed+SaveFailed, Closed+ReloadDone, Closed+ReloadFailed, Closed+MergeResolved, Closed+TakeTheirs, Saving+ExternalChange, Saving+Close, Saving+Save, Saving+Discard, Saving+ReloadDone, Saving+ReloadFailed, Saving+MergeResolved, Saving+TakeTheirs, Conflict+Edit, Conflict+ExternalChange, Conflict+Close, Conflict+Save, Conflict+SaveOk, Conflict+SaveOkWithNewEdits, Conflict+SaveConflict, Conflict+SaveFailed, Conflict+ReloadDone, Conflict+ReloadFailed.
 
 ## State machine: terminal
@@ -72,7 +72,7 @@ Lifecycle: `terminal`, row `IDE-EDITOR-R001.7`. One reducer `sessionReduce` in `
 
 Initial: Opening
 Terminal: none (a closed, exited or refused terminal reopens by reattaching; the machine lives while the tab does)
-Refusal: TERMINAL_LIMIT (the ninth terminal), TERMINAL_ELEVATION_REQUIRED, CAPABILITY_ABSENT and WORKSPACE_FORBIDDEN from the door at open. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+Refusal: TERMINAL_LIMIT (the ninth terminal), TERMINAL_ELEVATION_REQUIRED, CAPABILITY_ABSENT and WORKSPACE_FORBIDDEN from the door at open. An illegal pair keeps the state and refuses `TERMINAL_PANEL_STATE_ILLEGAL` (the terminal panel session; `TERMINAL_STATE_ILLEGAL` is the host terminal's).
 
 ## State machine: directory
 
@@ -95,7 +95,7 @@ Lifecycle: `directory`, row `IDE-EDITOR-R001.6`. One reducer `dirReduce` in `src
 
 Initial: Unloaded
 Terminal: none
-Refusal: an illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. A page that fails shows the worded state of the door's refusal and keeps the pages already shown.
+Refusal: an illegal pair keeps the state and refuses `DIRECTORY_STATE_ILLEGAL`. A page that fails shows the worded state of the door's refusal and keeps the pages already shown.
 
 ## State machine: confirm
 
@@ -109,7 +109,7 @@ Lifecycle: `confirm`, row `IDE-EDITOR-R007`. One reducer `confirmReduce` in `src
 
 Initial: Asked
 Terminal: Approved
-Refusal: an answer to a question already answered keeps the state and refuses `CONFIRMATION_REQUIRED`.
+Refusal: an answer to a question already answered keeps the state and refuses `CONFIRM_STATE_ILLEGAL`.
 
 ## State machine: context
 
@@ -126,7 +126,7 @@ Lifecycle: `context`, row `IDE-EDITOR-R004.1`. One reducer `contextReduce` in `s
 
 Initial: Idle
 Terminal: Disposed
-Refusal: a change or publish after dispose keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`.
+Refusal: a change or publish after dispose keeps the state and refuses `CONTEXT_STATE_ILLEGAL`.
 
 ## State machine: hunk
 
@@ -145,7 +145,7 @@ Lifecycle: `hunk`, row `IDE-EDITOR-R007`. Not built in this slice: the review vi
 
 Initial: Proposed
 Terminal: Applied
-Refusal: HUNK_STALE
+Refusal: HUNK_STATE_ILLEGAL for an illegal pair. HUNK_STALE is the outcome of an apply on a moved base (the ApplyStale event).
 Illegal pairs: Proposed+ApplyOk, Proposed+ApplyStale, Proposed+Refresh, Proposed+Reopen, Accepted+Accept, Accepted+Reject, Accepted+BaseMoved, Accepted+Refresh, Accepted+Reopen, Rejected+Accept, Rejected+Reject, Rejected+BaseMoved, Rejected+ApplyOk, Rejected+ApplyStale, Rejected+Refresh, Stale+Accept, Stale+BaseMoved, Stale+ApplyOk, Stale+ApplyStale, Stale+Reopen, Applied+Accept, Applied+Reject, Applied+BaseMoved, Applied+ApplyOk, Applied+ApplyStale, Applied+Refresh, Applied+Reopen.
 
 ## State machine: offline
@@ -165,5 +165,5 @@ Lifecycle: `offline`, row `IDE-EDITOR-R006`. One reducer `connectionReduce` in `
 
 Initial: Online
 Terminal: none (the machine lives while the workspace is open)
-Refusal: OFFLINE_CONFLICT
+Refusal: OFFLINE_STATE_ILLEGAL for an illegal pair. OFFLINE_CONFLICT is the outcome of a sync that overlaps a remote change (the SyncOverlap event).
 Illegal pairs: Online+Edit, Online+ConnectionRestored, Online+SyncOk, Online+SyncOverlap, Online+Resolved, Offline+ConnectionLost, Offline+SyncOk, Offline+SyncOverlap, Offline+Resolved, Syncing+Edit, Syncing+ConnectionRestored, Syncing+Resolved, Conflicted+Edit, Conflicted+ConnectionRestored, Conflicted+SyncOk, Conflicted+SyncOverlap.

@@ -49,9 +49,9 @@ const EDGES = {
 
 const stats = (s: SessionState): ReplayStats => ('dropped' in s ? { dropped: s.dropped, bytes: s.bytes } : { dropped: 0, bytes: 0 })
 
-/** The one reducer. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. */
+/** The one reducer. An illegal pair keeps the state and refuses `TERMINAL_PANEL_STATE_ILLEGAL`. */
 export function sessionReduce(state: SessionState, event: SessionEvent): Reduced<SessionState> {
-  return step<SessionState, SessionEvent>('terminal', 'WORKSPACE_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
+  return step<SessionState, SessionEvent>('terminal', 'TERMINAL_PANEL_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     const s = stats(from)
     switch (to) {
       case 'Opening':

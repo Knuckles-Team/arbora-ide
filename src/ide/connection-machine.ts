@@ -31,9 +31,9 @@ const EDGES = {
 
 const edits = (s: ConnectionMachineState): number => ('edits' in s ? s.edits : 0)
 
-/** The one reducer. An illegal pair keeps the state and refuses `WORKSPACE_STATE_ILLEGAL`. */
+/** The one reducer. An illegal pair keeps the state and refuses `OFFLINE_STATE_ILLEGAL`. */
 export function connectionReduce(state: ConnectionMachineState, event: ConnectionEvent): Reduced<ConnectionMachineState> {
-  return step<ConnectionMachineState, ConnectionEvent>('connection', 'OFFLINE_CONFLICT', EDGES, state, event, (to, from, ev) => {
+  return step<ConnectionMachineState, ConnectionEvent>('connection', 'OFFLINE_STATE_ILLEGAL', EDGES, state, event, (to, from, ev) => {
     switch (to) {
       case 'Online':
         return { kind: 'Online' }
