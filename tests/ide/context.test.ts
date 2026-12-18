@@ -3,6 +3,7 @@ import { CONTEXT_DEBOUNCE_MS, CONTEXT_MAX_BYTES, ContextPublisher, SELECTION_MAX
 import { IdeEmitter } from '../../src/ide/events'
 import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
+import { WorkspaceContextSchema } from '../../src/source/records'
 import { FakeHost } from '../support-host'
 
 afterEach(() => vi.useRealTimers())
@@ -29,7 +30,12 @@ describe('IDE-EDITOR-R004.1', () => {
 
     // A secret-looking path is withheld: no name in the lists, no selection text, no cursor.
     const secret = buildContext(workspace, input({ activePath: '.env', selection: { start: 0, end: 3, text: 'K=1' }, openPaths: ['.env', 'src/a.ts'], dirtyPaths: ['secrets/id_rsa'] }))
-    expect(secret.active_file).toBeNull()
+    expect(secret.active_file).toEqual({ withheld: true })
+    expect(buildContext(workspace, input({ activePath: null })).active_file).toBeNull() // no active file is still null
+    // The marker is a closed type: the record accepts it and refuses any other object in its place.
+    expect(WorkspaceContextSchema.safeParse(secret).success).toBe(true)
+    expect(WorkspaceContextSchema.safeParse({ ...secret, active_file: { withheld: false } }).success).toBe(false)
+    expect(WorkspaceContextSchema.safeParse({ ...secret, active_file: { withheld: true, name: '.env' } }).success).toBe(false)
     expect(secret.selection).toBeNull()
     expect(secret.cursor).toBeNull()
     expect(secret.open_files).toEqual(['src/a.ts'])

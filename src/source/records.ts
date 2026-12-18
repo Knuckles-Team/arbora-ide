@@ -55,10 +55,14 @@ export const FileWriteResultSchema = z.strictObject({ schema_version: V, path: z
 
 const Position = z.strictObject({ line: nint, column: nint })
 
+/** The typed marker that stands for a withheld path (IDE-EDITOR-R004.1). */
+export const WithheldSchema = z.strictObject({ withheld: z.literal(true) })
+
 export const WorkspaceContextSchema = z.strictObject({
   schema_version: V,
   workspace_id: z.string(),
-  active_file: z.string().nullable(),
+  /** A path, null when no file is active, or the closed marker for a secret-looking path: its name never leaves. */
+  active_file: z.union([z.string(), WithheldSchema]).nullable(),
   selection: z.strictObject({ start: nint, end: nint, text: z.string() }).nullable(),
   cursor: Position.nullable(),
   dirty: z.array(z.string()),

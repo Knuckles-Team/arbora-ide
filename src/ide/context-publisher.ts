@@ -39,14 +39,14 @@ function clipUtf8(text: string, max: number): string {
   return text.slice(0, end)
 }
 
-/** Build the snapshot the assistant reads. A secret-looking active file is withheld: no path and no selection leave. */
+/** Build the snapshot the assistant reads. A secret-looking active file is sent as the marker `{ withheld: true }`, never null: no name, selection or cursor leave, and secret paths are dropped from the lists. */
 export function buildContext(workspace: Workspace, input: ContextInput): WorkspaceContext {
   const withheld = input.activePath !== null && isSecretPath(input.activePath)
   const safe = (paths: string[]): string[] => paths.filter((p) => !isSecretPath(p))
   const base: Omit<WorkspaceContext, 'digest'> = {
     schema_version: 1,
     workspace_id: workspace.id,
-    active_file: withheld ? null : input.activePath,
+    active_file: withheld ? { withheld: true } : input.activePath,
     selection: withheld || !input.selection ? null : { ...input.selection, text: clipUtf8(input.selection.text, SELECTION_MAX_BYTES) },
     cursor: withheld ? null : input.cursor,
     dirty: safe(input.dirtyPaths),

@@ -13,7 +13,7 @@ The editor calls `workspace.context.set` with one `WorkspaceContext` record, at 
 |---|---|---|
 | `schema_version` | integer | one known major, 1 |
 | `workspace_id` | string | required |
-| `active_file` | path or null | withheld for a secret-looking path |
+| `active_file` | path, `{ "withheld": true }` or null | null when no file is active; the closed marker `{ "withheld": true }` for a secret-looking path, never null and never the name |
 | `selection` | text, range or null | text 8 KiB at most |
 | `cursor` | line and column | required with `active_file` |
 | `dirty` | boolean | required |
@@ -28,7 +28,7 @@ The whole record stays at 16 KiB or less. The door stores the record for 60 s. I
 ## Refusal codes
 
 - `CONTEXT_TOO_LARGE`: the record exceeds 16 KiB. The editor drops the selection text, then the open file list, and sends again once.
-- `CONTEXT_WITHHELD`: a field names a secret-looking path. The door answers with the path marked withheld and no content.
+- `CONTEXT_WITHHELD`: a field names a secret-looking path. The door answers with the path marked `{ "withheld": true }` and no content. The editor sends the same marker for a secret-looking active file, and drops secret-looking paths from `open_files`.
 - `WORKSPACE_FORBIDDEN`: the caller lacks `workspace:write`.
 - `WORKSPACE_NOT_FOUND`: the workspace belongs to another tenant or does not exist.
 
