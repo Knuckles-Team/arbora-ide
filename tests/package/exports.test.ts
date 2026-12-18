@@ -20,7 +20,7 @@ describe('IDE-PACKAGE-R001.1', () => {
   it('every_subpath_resolves_after_build_and_an_unlisted_one_refuses', async () => {
     // The manifest fields of the row.
     const full = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-    expect(full).toMatchObject({ name: '@knuckles-team/arbora-ide', type: 'module', sideEffects: ['**/*.css'], files: ['dist'], engines: { node: '>=22' }, packageManager: 'pnpm@10.29.3' })
+    expect(full).toMatchObject({ name: '@knuckles-team/arbora-ide', type: 'module', sideEffects: ['**/*.css', '**/zod-config.*'], files: ['dist'], engines: { node: '>=22' }, packageManager: 'pnpm@10.29.3' })
     expect(Object.keys(pkg.exports).sort()).toEqual([...SUBPATHS].sort())
     expect(pkg.bin).toEqual({ 'arbora-ide-embed': './dist/bin/fetch-embed.js' })
 

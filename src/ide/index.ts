@@ -1,6 +1,7 @@
 import './theme.css'
 import { observeTheme, schemeOf } from './theme'
 import './ide.css'
+import { isCspNonce } from './types'
 import { MOUNT_INITIAL, mountReduce, type MountEvent, type MountState } from './mount-machine'
 import { RefusalError, describeRefusal, mapRefusal, refusalState, type Workspace } from '../source'
 import type { IdeAction } from './actions'
@@ -17,10 +18,11 @@ import { Workbench } from './workbench/workbench'
 import type { IdeHandle, IdeSnapshot, MountOptions } from './types'
 
 export { HOST_CONTRACT_MAJOR } from './contract'
-export { IDE_EVENT_NAMES } from './types'
+export { CSP_NONCE_PATTERN, IDE_EVENT_NAMES, isCspNonce } from './types'
 export type { IdeAction } from './actions'
 export type {
   AgentRequest,
+  ConfirmRequest,
   ConnectionState,
   IdeEventName,
   IdeEvents,
@@ -30,6 +32,7 @@ export type {
   KeymapProfile,
   KeyRowLayout,
   MountOptions,
+  PlanPreview,
   PlatformInfo,
   ShellBridge,
   ShellCapability,
@@ -43,6 +46,7 @@ export type {
  */
 export function mountIde(container: HTMLElement, options: MountOptions): IdeHandle {
   const { source } = options
+  const cspNonce = isCspNonce(options.cspNonce) ? options.cspNonce : undefined
   const emitter = new IdeEmitter()
   const shell = createShellRuntime(options.shell)
   const grammars = new GrammarRegistry()
@@ -111,6 +115,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
         source,
         workspaceId: ws.id,
         detachable: options.platform?.kind === 'desktop',
+        cspNonce,
         onDetach: () => emitter.emit('detach', { panel: 'terminal' }),
       })
       workbench = new Workbench({
@@ -129,6 +134,7 @@ export function mountIde(container: HTMLElement, options: MountOptions): IdeHand
         confirm,
         layout: options.layout ?? 'auto',
         platform: options.platform,
+        cspNonce,
         keymap: { ...options.keymap, reserved: [...(options.keymap?.reserved ?? []), ...reserved] },
         onContextChange: () => context?.notify(),
       })

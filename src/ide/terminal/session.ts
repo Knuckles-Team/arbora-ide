@@ -16,6 +16,7 @@ export interface SessionInit {
   id: number
   title: string
   parent: HTMLElement
+  cspNonce?: string
   openChannel(terminalId?: TerminalId): Promise<Channel>
   /** Called after any state change so the panel can redraw its tab. */
   changed(): void
@@ -89,7 +90,7 @@ export class TerminalSession {
     this.channel = channel
     this.terminalId = terminalId ?? channel.info?.session_id ?? null
     if (!this.view) {
-      this.view = createTerminalView(this.init.parent, { label: this.title })
+      this.view = createTerminalView(this.init.parent, { label: this.title, cspNonce: this.init.cspNonce })
       this.offs.push(
         this.view.onInput((text) => this.sendInput(text)),
         this.view.onResize((size) => this.sendResize(size)),

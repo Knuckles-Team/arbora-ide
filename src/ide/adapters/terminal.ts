@@ -30,14 +30,41 @@ const CELL_WIDTH = 8
 const CELL_HEIGHT = 17
 const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, n))
 
-export function createTerminalView(parent: HTMLElement, options: { label?: string } = {}): TerminalView {
+/**
+ * The terminal emulator creates style elements without a nonce (the DOM renderer, for the cell size and the theme).
+ * While `run` runs they get the host's nonce when they are created, and an observer gives it to any later one inside
+ * `holder`. It returns the function that stops the observer.
+ */
+function withStyleNonce(holder: HTMLElement, nonce: string, run: () => void): () => void {
+  const doc = holder.ownerDocument
+  const original = doc.createElement.bind(doc)
+  const own = Object.prototype.hasOwnProperty.call(doc, 'createElement')
+  doc.createElement = ((tag: string, init?: ElementCreationOptions) => {
+    const element = original(tag, init)
+    if (tag.toLowerCase() === 'style') element.setAttribute('nonce', nonce)
+    return element
+  }) as typeof doc.createElement
+  try {
+    run()
+  } finally {
+    if (own) doc.createElement = original
+    else delete (doc as { createElement?: unknown }).createElement
+  }
+  const observer = new MutationObserver((records) => {
+    for (const record of records) for (const node of record.addedNodes) if (node instanceof HTMLStyleElement && !node.hasAttribute('nonce')) node.setAttribute('nonce', nonce)
+  })
+  observer.observe(holder, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
+
+export function createTerminalView(parent: HTMLElement, options: { label?: string; cspNonce?: string } = {}): TerminalView {
   const term = new Terminal({ fontSize: FONT_SIZE, scrollback: 10000, convertEol: false, cursorBlink: true, allowProposedApi: false })
   const holder = document.createElement('div')
   holder.className = 'ide-terminal-screen'
   holder.setAttribute('role', 'group')
   holder.setAttribute('aria-label', options.label ?? 'Terminal')
   parent.appendChild(holder)
-  term.open(holder)
+  const stopNonce = options.cspNonce ? withStyleNonce(holder, options.cspNonce, () => term.open(holder)) : (term.open(holder), () => {})
   live += 1
   let disposed = false
   const offs: (() => void)[] = []
@@ -69,6 +96,7 @@ export function createTerminalView(parent: HTMLElement, options: { label?: strin
     dispose() {
       if (disposed) return
       disposed = true
+      stopNonce()
       live -= 1
       for (const off of offs.splice(0)) off()
       term.dispose()

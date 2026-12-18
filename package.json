@@ -10,7 +10,8 @@
   "packageManager": "pnpm@10.29.3",
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/zod-config.*"
   ],
   "files": [
     "dist"

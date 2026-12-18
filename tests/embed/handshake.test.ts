@@ -106,4 +106,15 @@ describe('IDE-PACKAGE-R003.4', () => {
     if (result.mode === 'demo') result.handle.dispose()
     container.remove()
   })
+
+  // spec: IDE-PACKAGE-R003.4
+  it('a_malformed_cspNonce_is_refused_and_a_good_one_passes', () => {
+    const base = hostFrom('full-bridge', spyTransport())
+    const location = { origin: 'https://host.example' }
+    expect(checkHandshake({ ...base, platform: { kind: 'web' }, cspNonce: 'dGVzdG5vbmNlMTIz' }, location)).toEqual({ ok: true })
+    for (const bad of ['', 'short', 'a"b c d e f g h', '<script>alert(1)</script>']) {
+      const verdict = checkHandshake({ ...base, platform: { kind: 'web' }, cspNonce: bad }, location)
+      expect(verdict.ok, bad).toBe(false)
+    }
+  })
 })

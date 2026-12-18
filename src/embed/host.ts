@@ -7,6 +7,8 @@ export interface EmbedHost {
   shell?: ShellBridge
   platform: PlatformInfo
   bundleVersion: string
+  /** The nonce of the page's `style-src 'nonce-...'` policy. The editor gives it to every style element it creates. */
+  cspNonce?: string
 }
 
 export type { PlatformInfo }

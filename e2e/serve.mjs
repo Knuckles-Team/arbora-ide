@@ -19,5 +19,11 @@ createServer((req, res) => {
     res.writeHead(404).end()
     return
   }
-  res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file))
+  const headers = { 'content-type': types[extname(file)] ?? 'application/octet-stream' }
+  // `?csp=<nonce>` serves the page under a host policy that allows styles only from the origin and that nonce.
+  const nonce = url.searchParams.get('csp')
+  if (nonce && extname(file) === '.html') {
+    headers['content-security-policy'] = `default-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self' data: blob:; worker-src 'self' blob:; style-src 'self' 'nonce-${nonce}'; font-src 'self'`
+  }
+  res.writeHead(200, headers).end(readFileSync(file))
 }).listen(port, '127.0.0.1')

@@ -1,4 +1,4 @@
-import type { Workspace, WorkspaceContext, WorkspaceSource } from '../source'
+import type { PlanPreview, Workspace, WorkspaceContext, WorkspaceSource } from '../source'
 import type { IdeAction } from './actions'
 
 export type ShellCapability = 'keyRow' | 'durableStore' | 'biometric' | 'voice' | 'share' | 'filePicker' | 'clipboard'
@@ -53,7 +53,20 @@ export interface MountOptions {
   viewers?: ViewerEntry[]
   /** The workspace to open. Without it the editor opens the first `Ready` workspace of `workspace.list`. */
   workspaceId?: string
+  /**
+   * The nonce of the host's `style-src 'nonce-...'` policy. The editor and the terminal give it to every style element
+   * they create, so a page that allows styles only from its own origin and this nonce shows no violation.
+   */
+  cspNonce?: string
 }
+
+/** A style nonce is a base64 or base64url value of at least 8 characters, as a Content-Security-Policy nonce is. */
+export const CSP_NONCE_PATTERN = /^[A-Za-z0-9+/_-]{8,}={0,2}$/
+export const isCspNonce = (value: unknown): value is string => typeof value === 'string' && CSP_NONCE_PATTERN.test(value)
+
+/** The payload of the `confirm` event: one plan-confirmed write waiting for a person. */
+export type ConfirmRequest = IdeEvents['confirm']
+export type { PlanPreview }
 
 export type ConnectionState = 'Online' | 'Offline' | 'Syncing' | 'Conflicted'
 

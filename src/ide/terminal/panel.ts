@@ -10,6 +10,8 @@ export interface TerminalPanelOptions {
   /** `desktop` hosts get a Detach button that raises the `detach` event. */
   detachable?: boolean
   onDetach?: () => void
+  /** The style nonce of the host policy, given to the terminal's style elements. */
+  cspNonce?: string
 }
 
 /**
@@ -82,6 +84,7 @@ export class TerminalPanel {
       id: n,
       title: `Terminal ${n}`,
       parent: this.screens,
+      cspNonce: this.options.cspNonce,
       changed: () => this.render(),
       openChannel: (terminalId) => this.openChannel(terminalId),
     })

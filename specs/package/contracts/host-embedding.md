@@ -27,6 +27,7 @@ interface EmbedHost {
   shell?: ShellBridge;          // absent means every capability is absent
   platform: PlatformInfo;
   bundleVersion: string;        // package version the host expects, for example "1.2.0"
+  cspNonce?: string;            // the nonce of the host's style-src policy (see Style policy)
 }
 interface PlatformInfo {
   kind: 'desktop' | 'phone' | 'web';   // a phone host sets 'phone', never 'mobile'
@@ -36,6 +37,10 @@ interface PlatformInfo {
   allowedOrigins?: string[];     // origins the host declared for this page
 }
 ```
+
+### Style policy
+
+The editor core (CodeMirror) and the terminal (xterm) inject style elements. A host that serves the page under `style-src 'self' 'nonce-<n>'` passes `<n>` as `EmbedHost.cspNonce`, or as `cspNonce` in `mountIde`. The editor sets it with the `EditorView.cspNonce` facet. The terminal emulator has no nonce option, so the editor stamps the nonce on each style element it creates while it opens, and on any style element added to the terminal screen later. A value that is not base64 or base64url of at least 8 characters is refused by the embed handshake with `HOST_CONTRACT_UNSUPPORTED`, and ignored by `mountIde`. The page markup holds no inline style and the build runs no generated code: record validation does not probe `new Function`, so `script-src 'self'` shows no violation either.
 
 `ArboraTransport` is the type of `contracts/workspace-source.md`. `mountIde(container, { source, shell, layout, keymap })` takes the same `shell`. A host that mounts the editor directly passes `source` built from its own transport.
 

@@ -1,4 +1,4 @@
-import { HOST_CONTRACT_MAJOR } from '../ide'
+import { HOST_CONTRACT_MAJOR, isCspNonce } from '../ide'
 import { refusalState } from '../source'
 import type { EmbedHost } from './host'
 
@@ -26,6 +26,9 @@ export function checkHandshake(host: EmbedHost, location: PageLocation): Handsha
     if (origins.some((o) => !allowed.includes(o))) {
       return { ok: false, code: 'HOST_ORIGIN_REFUSED', message: `HOST_ORIGIN_REFUSED: ${refusalState('HOST_ORIGIN_REFUSED').message}` }
     }
+  }
+  if (host.cspNonce !== undefined && !isCspNonce(host.cspNonce)) {
+    return { ok: false, code: 'HOST_CONTRACT_UNSUPPORTED', message: 'HOST_CONTRACT_UNSUPPORTED: cspNonce is not a base64 or base64url value of at least 8 characters.' }
   }
   const major = majorOf(String(host.bundleVersion))
   if (major !== HOST_CONTRACT_MAJOR) {

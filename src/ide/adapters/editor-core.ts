@@ -33,6 +33,8 @@ export interface EditorOptions {
   /** Keys the host reserved; a reserved chord is never handled by the editor. */
   reserved?: readonly string[]
   label?: string
+  /** The style nonce of the host policy, given to every style element the editor core injects. */
+  cspNonce?: string
 }
 
 export interface EditorHandle {
@@ -154,6 +156,7 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): Edito
     state: EditorState.create({
       doc: options.doc,
       extensions: [
+        ...(options.cspNonce ? [EditorView.cspNonce.of(options.cspNonce)] : []),
         lineNumbers(),
         highlightActiveLineGutter(),
         highlightActiveLine(),

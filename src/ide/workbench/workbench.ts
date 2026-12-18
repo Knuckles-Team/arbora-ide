@@ -40,6 +40,7 @@ export interface WorkbenchDeps {
   confirm: ConfirmBroker
   layout: 'auto' | 'wide' | 'compact'
   platform?: PlatformInfo
+  cspNonce?: string
   keymap?: KeymapProfile
   /** The active file, the selection or the open set changed: the context publisher listens. */
   onContextChange(): void
@@ -370,7 +371,7 @@ export class Workbench {
       entry.offs.push(() => viewer.dispose())
     } else {
       const reserved = mergeReserved(this.deps.platform?.reservedShortcuts, this.deps.keymap?.reserved)
-      const editor = createEditor(host, { doc: buffer.text, readOnly: buffer.readOnly, indent: buffer.indent, reserved, label: `Editor ${buffer.path}` })
+      const editor = createEditor(host, { doc: buffer.text, readOnly: buffer.readOnly, indent: buffer.indent, reserved, label: `Editor ${buffer.path}`, cspNonce: this.deps.cspNonce })
       entry.editor = editor
       // The grammar loads on demand, once per language id; plain text stays when there is none.
       const language = languageOf(buffer.path)

@@ -28,7 +28,7 @@ export async function boot(win: Window, container: HTMLElement, waitMs: number =
   }
 
   const handle = host
-    ? mountIde(container, { source: createArboraSource(host.transport), shell: host.shell, platform: host.platform })
+    ? mountIde(container, { source: createArboraSource(host.transport), shell: host.shell, platform: host.platform, cspNonce: host.cspNonce })
     : mountIde(container, { source: createDemoSource() })
 
   // Relay each handle event as a bubbling CustomEvent on window (contracts/host-embedding.md). The host may
