@@ -64,6 +64,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "e2e": "playwright test",
+    "test:perf": "playwright test -c playwright.perf.config.ts",
     "sync:operations": "node scripts/sync-operations.mjs",
     "sync:refusals": "node scripts/sync-refusals.mjs",
     "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs"

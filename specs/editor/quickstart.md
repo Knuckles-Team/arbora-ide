@@ -24,7 +24,7 @@ Run the budget gates:
 
 ```text
 npm run test -- tests/perf/budgets.test.ts
-npm run e2e -- e2e/perf.browser.ts
+npm run test:perf
 ```
 
 Run the served journey and the browser gates:

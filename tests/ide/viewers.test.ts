@@ -4,14 +4,7 @@ import { hexRows } from '../../src/ide/viewers/hex'
 import { ViewerRegistry, mimeOf } from '../../src/ide/viewers/registry'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
-
-const until = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
+import { until } from '../support-wait'
 
 const urls = { made: [] as string[], revoked: [] as string[] }
 beforeAll(() => {

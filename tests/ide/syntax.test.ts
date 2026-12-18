@@ -4,14 +4,7 @@ import { GrammarRegistry, languageOf, type GrammarDiagnostic } from '../../src/i
 import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
-
-const until = async (check: () => boolean, ms = 4000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 10))
-  }
-}
+import { until } from '../support-wait'
 
 describe('IDE-EDITOR-R001.3', () => {
   // spec: IDE-EDITOR-R001.3

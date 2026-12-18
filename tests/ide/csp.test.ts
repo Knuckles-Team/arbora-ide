@@ -2,16 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
+import { until } from '../support-wait'
 
 const NONCE = 'dGVzdG5vbmNlMTIzNDU2'
-
-const until = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
 
 const styles = (container: HTMLElement): HTMLStyleElement[] => [...document.head.querySelectorAll('style'), ...container.querySelectorAll('style')]
 

@@ -5,14 +5,7 @@ import { liveTerminals } from '../../src/ide/adapters/terminal'
 import { mountIde, type IdeEventName } from '../../src/ide'
 import { createArboraSource, createDemoSource } from '../../src/source'
 import { FakeHost } from '../support-host'
-
-const until = async (check: () => boolean, ms = 2000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
+import { until } from '../support-wait'
 
 describe('IDE-PACKAGE-R001.2', () => {
   // spec: IDE-PACKAGE-R001.2
@@ -41,7 +34,7 @@ describe('IDE-PACKAGE-R001.2', () => {
     expect(liveEditorViews()).toBe(1)
 
     // The other five events reach their listeners with their listed payload keys.
-    await until(() => seen.context !== undefined, 1500) // debounced 250 ms after the file opened
+    await until(() => seen.context !== undefined) // debounced 250 ms after the file opened
     expect(Object.keys(seen.context as object).sort()).toEqual(['context'])
     expect(Object.keys((seen.context as { context: object }).context)).toContain('digest')
     const workbenchHandle = handle as unknown as { dispatch: typeof handle.dispatch }

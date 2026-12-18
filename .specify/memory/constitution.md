@@ -64,7 +64,7 @@ Connection, buffer sync, review, offline queue and trust display each are one st
 
 Start time, input delay, bundle size, memory and large-tree behaviour are measured. A change that breaks a limit fails CI.
 
-**Enforced by:** `tests/perf/budgets.test.ts` and `e2e/perf.browser.ts` (`IDE-EDITOR-R007.2`).
+**Enforced by:** `tests/perf/budgets.test.ts` and `perf/timing.perf.ts` (`IDE-EDITOR-R007.2`).
 
 **Plan check:** Which limit does the change touch, and does the measured value stay inside it?
 

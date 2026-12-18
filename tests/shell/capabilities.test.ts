@@ -5,14 +5,7 @@ import { SHELL_CAPABILITIES, type ShellBridge } from '../../src/ide/types'
 import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
-
-const wait = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
+import { until as wait } from '../support-wait'
 
 const memoryStore = (): NonNullable<ShellBridge['durableStore']> => {
   const m = new Map<string, Uint8Array>()

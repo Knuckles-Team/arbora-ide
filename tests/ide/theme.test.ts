@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { mountIde } from '../../src/ide'
 import { createDemoSource } from '../../src/source'
 import { schemeOf } from '../../src/ide/theme'
+import { waitFor } from '../support-wait'
 
 const themeCss = readFileSync(join(process.cwd(), 'src/ide/theme.css'), 'utf8')
 const tmp = mkdtempSync(join(tmpdir(), 'ide-style-'))
@@ -89,13 +90,3 @@ describe('IDE-PACKAGE-R003.1', () => {
     expect(lint('src/ide/ide.css').status).toBe(0)
   }, 60_000)
 })
-
-async function waitFor<T>(read: () => T | null, ms = 3000): Promise<T> {
-  const end = Date.now() + ms
-  for (;;) {
-    const value = read()
-    if (value) return value
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}

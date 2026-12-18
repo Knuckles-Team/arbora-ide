@@ -3,18 +3,11 @@ import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
 import { CHUNK_BYTES, FILE_LIMIT, TEXT_LIMIT } from '../../src/ide/buffer/buffer-store'
 import { FakeHost } from '../support-host'
+import { until } from '../support-wait'
 
 const MIB = 1024 * 1024
 /** The text of a file whose byte at offset n is a letter by position: any page can be generated on demand. */
 const generate = (offset: number, length: number): string => String.fromCharCode(...Array.from({ length: Math.min(length, 64) }, (_, i) => 97 + ((offset + i) % 26))).padEnd(length, 'z')
-
-const until = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
 
 describe('IDE-EDITOR-R007.3', () => {
   // spec: IDE-EDITOR-R007.3

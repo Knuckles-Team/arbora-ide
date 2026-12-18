@@ -26,7 +26,7 @@ The editor is the part of `@knuckles-team/arbora-ide` that a person sees and tou
 - R-IV The editor never decides and never holds a secret: pass. Secret-looking paths stay out of context, offline store and review text (`IDE-EDITOR-R004.1`, `IDE-EDITOR-R006.1`, `IDE-EDITOR-R003.1`).
 - R-V Agents propose, people accept: pass. `IDE-EDITOR-R003.3` binds `tests/ide/review.test.ts::no_agent_write_path`.
 - R-VI Every lifecycle is an explicit machine: pass. Buffer, hunk and offline machines are in [data-model.md](data-model.md); the debug state is a fourth, internal machine.
-- R-VII Budgets are gates: pass. `IDE-EDITOR-R007.2` and `IDE-EDITOR-R007.3` bind `tests/perf/budgets.test.ts` and `e2e/perf.browser.ts`.
+- R-VII Budgets are gates: pass. `IDE-EDITOR-R007.2` and `IDE-EDITOR-R007.3` bind `tests/perf/budgets.test.ts` and `perf/timing.perf.ts`.
 - R-VIII Demo is never a fallback: pass. The editor keeps the live source on a failed read and shows the refusal; the demo source is `IDE-PACKAGE-R002.3`.
 
 ## Project Structure
@@ -39,7 +39,7 @@ New paths in the repository `arbora-ide` (planned, no code exists yet):
 - `src/ide/lsp/`, `src/ide/problems/`, `src/ide/debug/`, `src/ide/tests/`
 - `src/ide/review/`, `src/ide/context/`, `src/ide/touch/`, `src/ide/offline/`, `src/ide/collab/`, `src/ide/providers/`
 - `src/ide/adapters/`: one module per upstream part
-- `tests/ide/`, `tests/perf/budgets.test.ts`, `e2e/perf.browser.ts`, `e2e/a11y.browser.ts`, `e2e/compact.browser.ts`, `e2e/editor-journey.browser.ts`
+- `tests/ide/`, `tests/perf/budgets.test.ts`, `perf/timing.perf.ts`, `e2e/a11y.browser.ts`, `e2e/compact.browser.ts`, `e2e/editor-journey.browser.ts`
 
 ## Phase 0: Research
 
@@ -67,7 +67,7 @@ none
 
 - `npm run test -- tests/ide` runs the unit and machine tests.
 - `npm run test -- tests/perf/budgets.test.ts` fails above each limit. The limits are: bundle 600 KiB gzip, open memory 64 MiB per file, grammar chunk 60 KiB gzip. Find may take 100 ms, completion 150 ms and the palette 100 ms.
-- `npm run e2e -- e2e/perf.browser.ts` fails above each limit. Warm start may take 1.2 s p95. Key to paint may take 16 ms p95 on desktop and 50 ms p95 on a phone. The first tree page may take 300 ms.
+- `npm run test:perf` fails above each limit and records a host record with each result. Warm start may take 1.2 s p95. Key to paint may take 16 ms p95 on desktop and 50 ms p95 on a phone. The first tree page may take 300 ms.
 - `npm run e2e -- e2e/a11y.browser.ts e2e/compact.browser.ts e2e/editor-journey.browser.ts` runs the browser gates.
 - `PIPELINES_READINESS_BLOCKING=1 pipelines-hook spec` checks the family.
 

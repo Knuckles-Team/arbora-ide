@@ -7,3 +7,4 @@ specs/*/status.json
 __pycache__/
 test-results/
 playwright-report/
+perf-results/

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
-const common = { maxWorkers: 2, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'] }
+// `testTimeout` is a hang guard, not a latency check: tests wait for conditions with no deadline (tests/support-wait.ts), so a slow host
+// never fails one. Timing budgets live in perf/ and run with `pnpm run test:perf`.
+const common = { maxWorkers: 2, testTimeout: 60_000, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'] }
 
 export default defineConfig({
   test: {

@@ -1,7 +1,8 @@
 // spec: IDE-EDITOR-R007.2
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { injectMemoryHost } from './harness/sandbox'
+import { injectMemoryHost } from '../e2e/harness/sandbox'
+import { recordResult } from './record'
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
 const version = `${pkg.version.split('.')[0]}.0.0`
@@ -29,6 +30,7 @@ test('start_to_first_keystroke_warm_p95_1200ms', async ({ browser, baseURL }) =>
     await page.close()
   }
   await context.close()
+  recordResult('start_to_first_keystroke_warm_p95_1200ms', { samples: times.length, p95_ms: p95(times), limit_ms: 1200 })
   expect(p95(times), `p95 of ${RUNS} warm starts: ${p95(times)} ms`).toBeLessThanOrEqual(1200)
 })
 
@@ -66,6 +68,7 @@ for (const [device, throttle, limit] of [['desktop', 1, 16], ['phone', 4, 50]] a
     const samples = await page.evaluate(() => (window as unknown as { __k2p: number[] }).__k2p)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     test.info().annotations.push({ type: 'key-to-paint', description: `${device}: p50 ${[...samples].sort((a, b) => a - b)[15].toFixed(1)} ms, p95 ${p95(samples).toFixed(1)} ms, max ${Math.max(...samples).toFixed(1)} ms` })
+    recordResult(`key_to_paint_${device}`, { samples: samples.length, p95_ms: p95(samples), limit_ms: limit, cpu_throttle: throttle })
     expect(p95(samples), `key to DOM p95 on ${device} (${throttle}x CPU): ${p95(samples).toFixed(1)} ms`).toBeLessThanOrEqual(limit)
     await context.close()
   })

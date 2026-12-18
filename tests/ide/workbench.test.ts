@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mountIde, type ShellBridge } from '../../src/ide'
 import { createArboraSource, createDemoSource } from '../../src/source'
 import { FakeHost } from '../support-host'
-
-const until = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
+import { until } from '../support-wait'
 
 const bridge = (): { shell: ShellBridge; store: Map<string, Uint8Array> } => {
   const store = new Map<string, Uint8Array>()

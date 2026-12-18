@@ -55,7 +55,7 @@ export default defineConfig(
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   { rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }] } },
-  { files: ['tests/**/*.ts', 'e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
+  { files: ['tests/**/*.ts', 'e2e/**/*.ts', 'perf/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
   networkFree,
   partsOnlyInAdapters,
   adapters,

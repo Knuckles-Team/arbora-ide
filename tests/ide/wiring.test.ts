@@ -6,6 +6,7 @@ import { liveTerminals } from '../../src/ide/adapters/terminal'
 import { mountIde } from '../../src/ide'
 import { createArboraSource } from '../../src/source'
 import { FakeHost } from '../support-host'
+import { until } from '../support-wait'
 
 const root = join(process.cwd(), 'src/ide') + '/'
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]))
@@ -13,14 +14,6 @@ const sources = walk(root).filter((f) => f.endsWith('.ts'))
 
 /** A component built by another component, not by `mountIde`. */
 const NESTED: Record<string, string> = { FileTree: 'Workbench', Palette: 'Workbench', TerminalSession: 'TerminalPanel' }
-
-const until = async (check: () => boolean, ms = 3000) => {
-  const end = Date.now() + ms
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timeout')
-    await new Promise((r) => setTimeout(r, 5))
-  }
-}
 
 describe('IDE-EDITOR-R009', () => {
   // spec: IDE-EDITOR-R009
