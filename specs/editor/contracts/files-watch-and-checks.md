@@ -9,7 +9,7 @@ Provider: repository-manager RM-WORKSPACE-HOST-R003.1
 Provider: repository-manager RM-WORKSPACE-HOST-R004.2
 Provider: repository-manager RM-WORKSPACE-HOST-R008.1
 Provider: repository-manager RM-WORKSPACE-PROCESSES-R004.3
-Provider: arbora ARBORA-OPS-R996.1
+Provider: arbora ARBORA-OPS-R946.1
 Consumer: arbora-ide IDE-EDITOR-R001.1
 Consumer: arbora-ide IDE-EDITOR-R001.6
 Consumer: arbora-ide IDE-EDITOR-R002.2

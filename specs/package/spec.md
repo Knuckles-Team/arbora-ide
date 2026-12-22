@@ -1,6 +1,6 @@
 # IDE-PACKAGE — Arbora IDE package
 
-Owner: arbora-ide. Cross-repo IDs: `ARBORA-OPS-R996.1`, `ARBORA-OPS-R996.2`, `ARBORA-OPS-R996.4`, `PIPE-RELEASE-R033`, `OVERSTORY-IDE-R001`, `AXIL-CLIENT-R030`, `UNDERSTORY-SURFACES-R020`.
+Owner: arbora-ide. Cross-repo IDs: `ARBORA-OPS-R946.1`, `ARBORA-OPS-R946.2`, `ARBORA-OPS-R946.4`, `PIPE-RELEASE-R033`, `OVERSTORY-IDE-R001`, `AXIL-CLIENT-R030`, `UNDERSTORY-SURFACES-R020`.
 Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
@@ -101,6 +101,6 @@ A person works in a workspace with secret files. No credential or secret content
 ## Assumptions
 
 - The host injects an `ArboraTransport` that adds credentials on the host side and resolves approvals and plan references.
-- Arbora serves the operations and the channel endpoint of `ARBORA-OPS-R996`.
+- Arbora serves the operations and the channel endpoint of `ARBORA-OPS-R946`.
 - The three hosts run a web view or a browser page with module script and worker support.
 - The workspace host, its files, terminals and language servers are out of scope. They belong to the workspace host family of repository-manager (the `glebe-connector` distribution).

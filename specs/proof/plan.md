@@ -81,5 +81,5 @@ CI job -> `pnpm run e2e` -> `e2e/harness/host.ts` (planned) starts the workspace
 
 ## Cross-repo seams
 
-- Project journeys: `RM-WORKSPACE-HOST-R001.3`, `RM-WORKSPACE-HOST-R001.4`, `RM-WORKSPACE-PROCESSES-R001`, `RM-WORKSPACE-PROCESSES-R002` and `ARBORA-OPS-R996.2` provide; `IDE-PROOF-R001.1` to `IDE-PROOF-R001.5` consume. Contract: [contracts/project-journey.md](contracts/project-journey.md).
-- Host parity and sandbox: `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7`, `UNDERSTORY-SURFACES-R020.10` and `ARBORA-OPS-R996.4` provide; `IDE-PROOF-R001.6` and `IDE-PROOF-R001.7` consume. Contract: [contracts/host-acceptance.md](contracts/host-acceptance.md).
+- Project journeys: `RM-WORKSPACE-HOST-R001.3`, `RM-WORKSPACE-HOST-R001.4`, `RM-WORKSPACE-PROCESSES-R001`, `RM-WORKSPACE-PROCESSES-R002` and `ARBORA-OPS-R946.2` provide; `IDE-PROOF-R001.1` to `IDE-PROOF-R001.5` consume. Contract: [contracts/project-journey.md](contracts/project-journey.md).
+- Host parity and sandbox: `OVERSTORY-IDE-R001.7`, `OVERSTORY-IDE-R001.8`, `AXIL-CLIENT-R030.7`, `UNDERSTORY-SURFACES-R020.10` and `ARBORA-OPS-R946.4` provide; `IDE-PROOF-R001.6` and `IDE-PROOF-R001.7` consume. Contract: [contracts/host-acceptance.md](contracts/host-acceptance.md).

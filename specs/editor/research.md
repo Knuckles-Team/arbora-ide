@@ -4,9 +4,9 @@
 
 - Existing frame to replace: the overstory view `src/components/views/WorkspaceIDEView.tsx:75` embeds a full web workbench and polls an editor-context endpoint. `OVERSTORY-IDE-R001.1` hosts this editor in its place.
 - Assistant context target: `src/lib/page-context.tsx:26` in overstory defines `PageContextContribution`. `IDE-EDITOR-R004.1` feeds it from the handle `context` event.
-- Retired rows: `OVERSTORY-APPS-R034.1` (`specs/arbora-app-surface/requirements.md:169` in overstory) and `ARBORA-HOST-R032` (`specs/host-composition-boundary/requirements.md:191` in arbora) describe the old manifest. `ARBORA-OPS-R996.6` replaces them.
+- Retired rows: `OVERSTORY-APPS-R034.1` (`specs/arbora-app-surface/requirements.md:169` in overstory) and `ARBORA-HOST-R032` (`specs/host-composition-boundary/requirements.md:191` in arbora) describe the old manifest. `ARBORA-OPS-R946.6` replaces them.
 - Desktop host pattern: `axil/qt/city_widget.py:62` (`CityWidget`) loads a vendored embed in a web view. `AXIL-CLIENT-R030.1` copies it for the editor.
-- Served operations: `ARBORA-OPS-R996.1` (`specs/hosted-api-operations/requirements.md:613` in arbora) and `ARBORA-OPS-R996.5` (line 617) provide the operations that these rows call.
+- Served operations: `ARBORA-OPS-R946.1` (`specs/hosted-api-operations/requirements.md:613` in arbora) and `ARBORA-OPS-R946.5` (line 617) provide the operations that these rows call.
 - Draft changesets: `MEDULLA-SCM-R020.2` and `MEDULLA-SCM-R020.3` (`specs/source-changesets/requirements.md:52` and `:53` in medulla) provide accept and impact. `MEDULLA-SCM-R015.3` (line 39) selects the gates.
 - Host channels: `RM-WORKSPACE-HOST-R003.1` (`specs/workspace-host/requirements.md:20` in repository-manager) is the watch channel. `RM-WORKSPACE-PROCESSES-R002.2` and `RM-WORKSPACE-PROCESSES-R003.1` relay the language server and debug adapter protocols.
 - Package contract: `IDE-PACKAGE-R002.1` (`specs/package/requirements.md:15`), `IDE-PACKAGE-R002.2` (line 16) and `IDE-PACKAGE-R003.3` (line 23) give the records, the channel object and the shell bridge.

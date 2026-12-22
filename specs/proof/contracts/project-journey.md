@@ -7,8 +7,8 @@ Provider: repository-manager RM-WORKSPACE-PROCESSES-R001
 Provider: repository-manager RM-WORKSPACE-PROCESSES-R002
 Provider: repository-manager RM-WORKSPACE-PROCESSES-R004
 Provider: repository-manager RM-WORKSPACE-PROCESSES-R005
-Provider: arbora ARBORA-OPS-R996.2
-Provider: arbora ARBORA-OPS-R996.7
+Provider: arbora ARBORA-OPS-R946.2
+Provider: arbora ARBORA-OPS-R946.7
 Consumer: arbora-ide IDE-PROOF-R001.1
 Consumer: arbora-ide IDE-PROOF-R001.2
 Consumer: arbora-ide IDE-PROOF-R001.3

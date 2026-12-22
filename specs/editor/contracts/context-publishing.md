@@ -2,7 +2,7 @@
 
 The editor publishes a bounded snapshot of its state to the door. The assistant reads the snapshot with `workspace.context.get`.
 
-Provider: arbora ARBORA-OPS-R996.5
+Provider: arbora ARBORA-OPS-R946.5
 Consumer: arbora-ide IDE-EDITOR-R004.1
 
 ## Wire shape
@@ -38,4 +38,4 @@ The whole record stays at 16 KiB or less. The door stores the record for 60 s. I
 
 ## Test vectors
 
-`tests/ide/vectors/context.json` (planned) holds a full record, an oversize record, and a record with a withheld path. `tests/ide/context.test.ts` (planned) and the door tests of `ARBORA-OPS-R996.5` read the same file.
+`tests/ide/vectors/context.json` (planned) holds a full record, an oversize record, and a record with a withheld path. `tests/ide/context.test.ts` (planned) and the door tests of `ARBORA-OPS-R946.5` read the same file.

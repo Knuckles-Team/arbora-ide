@@ -11,3 +11,8 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 - [ ] T007 [US2] IDE-PROOF-R001.6 Write the parity script, the three host starters and the capability report.
 - [ ] T008 [US1] IDE-PROOF-R001 Close the rollup: five project journeys, host parity and the anonymous sandbox.
 - [ ] T009 [US1] IDE-PROOF-R001.8 Write the S2 journey for check runs, port preview and build cache reuse.
+- [ ] T010 [US1] IDE-PROOF-R001.9 Prove that no other browser editor is needed.
+  - Files: new: `tests/e2e/replace-browser-editor.spec.ts`, new: `tests/e2e/browser-editor-functions.json`.
+  - Outcome: The list must hold editing, search, language features, terminal, tests, debugging, version control, ports, extensions in use and several devices.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/e2e/replace-browser-editor.spec.ts::a working day needs no other editor -q`.
